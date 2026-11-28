@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상품 보기 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="my-insurances.html" class="brand">INSURANCE</a>
+        <nav class="nav">
+          <a href="my-insurances.html">내 보험</a>
+          <a href="products.html" class="active">상품 보기</a>
+          <a href="mypage.html">마이페이지</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>가입 가능한 상품</h1>
+          <p class="page-sub">지금 가입할 수 있는 보험 상품을 확인해보세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="productsError"></div>
+
+      <div class="product-grid" id="productList"></div>
+
+      <div class="empty-state hidden" id="productsEmpty">
+        <p>현재 가입 가능한 상품이 없습니다.</p>
+      </div>
+    </main>
+  </div>
+
+  <template id="productCardTemplate">
+    <div class="product-card" data-product-id="">
+      <div>
+        <div class="product-card-title" data-field="name"></div>
+        <p class="muted" data-field="saleEndDate" style="font-size:12px; margin-top:4px;"></p>
+      </div>
+      <div class="product-card-specs">
+        <p>보험료 <span data-field="basePremiumAmount"></span></p>
+        <p>지급액 <span data-field="baseBenefitAmount"></span></p>
+        <p>가입 조건 <span data-field="eligibleMinAge"></span></p>
+        <p>납입 주기 <span data-field="paymentCycleByMonths"></span></p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" data-action="apply">가입 신청</button>
+    </div>
+  </template>
+
+  <div class="modal-overlay hidden" id="applyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>보험 가입 신청</h3>
+        <button type="button" class="modal-close" id="applyModalClose">&times;</button>
+      </div>
+
+      <div class="alert alert-error hidden" id="applyError"></div>
+
+      <form id="applyForm">
+        <input type="hidden" id="applyProductId" name="productId">
+        <input type="hidden" id="applySubscriberId" name="subscriberId">
+
+        <div class="field">
+          <label>상품명</label>
+          <input type="text" id="applyProductName" disabled>
+        </div>
+
+        <div class="field">
+          <label for="applyStartDate">가입일</label>
+          <input type="date" id="applyStartDate" name="startDate" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="applyCancel">취소</button>
+          <button type="submit" class="btn btn-primary" id="applySubmit">신청하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/products.js" defer></script>
+</body>
+</html>

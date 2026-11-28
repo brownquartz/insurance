@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <a class="brand" href="index.html">INSURANCE</a>
+        <p>로그인하고 내 보험을 확인하세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="alert alert-error hidden" id="loginError"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="accountName">아이디</label>
+            <input type="text" id="accountName" name="accountName" autocomplete="username" placeholder="아이디를 입력하세요" required>
+          </div>
+          <div class="field">
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">로그인</button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        아직 계정이 없으신가요? <a href="register.html">회원가입</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/login.js" defer></script>
+</body>
+</html>

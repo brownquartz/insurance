@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 보험 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="my-insurances.html" class="brand">INSURANCE</a>
+        <nav class="nav">
+          <a href="my-insurances.html" class="active">내 보험</a>
+          <a href="products.html">상품 보기</a>
+          <a href="mypage.html">마이페이지</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>내 보험</h1>
+          <p class="page-sub">가입한 보험 목록을 확인하세요.</p>
+        </div>
+        <a href="products.html" class="btn btn-primary">새 보험 가입</a>
+      </div>
+
+      <div class="alert alert-error hidden" id="insuranceListError"></div>
+
+      <div class="list" id="insuranceList"></div>
+
+      <div class="empty-state hidden" id="insuranceEmpty">
+        <p>아직 가입한 보험이 없습니다.</p>
+        <a href="products.html" class="btn btn-ghost">상품 둘러보기</a>
+      </div>
+    </main>
+  </div>
+
+  <template id="insuranceItemTemplate">
+    <div class="list-item" data-insurance-id="">
+      <div class="list-item-main">
+        <div class="list-item-title" data-field="productName"></div>
+        <div class="list-item-meta">
+          <span class="badge" data-field="statusBadge"></span>
+          <span>가입일 <span data-field="startDate"></span></span>
+          <span>다음 납입일 <span data-field="nextPaymentDate"></span></span>
+        </div>
+      </div>
+      <div class="list-item-action">
+        <a class="btn btn-ghost btn-sm" data-action="detail">자세히 보기</a>
+      </div>
+    </div>
+  </template>
+
+  <script src="js/my-insurances.js" defer></script>
+</body>
+</html>
