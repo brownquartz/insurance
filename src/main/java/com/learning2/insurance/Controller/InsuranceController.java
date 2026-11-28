@@ -1,0 +1,93 @@
+package com.learning2.insurance.Controller;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.learning2.insurance.dto.InsuranceCreateRequest;
+import com.learning2.insurance.entity.Claim;
+import com.learning2.insurance.entity.Customer;
+import com.learning2.insurance.entity.Insurance;
+import com.learning2.insurance.entity.Payment;
+import com.learning2.insurance.service.AuthService;
+import com.learning2.insurance.service.ClaimService;
+import com.learning2.insurance.service.InsuranceService;
+
+import org.springframework.web.bind.annotation.PutMapping;
+
+@RestController
+public class InsuranceController {
+    private InsuranceService is;
+    private ClaimService cs;
+    private AuthService as;
+
+    public InsuranceController(InsuranceService is, ClaimService cs, AuthService as) {
+        this.is = is;
+        this.cs = cs;
+        this.as = as;
+    }
+
+    @PostMapping("/insurance")
+    public void addInsurance(@RequestBody InsuranceCreateRequest request) {
+        Integer branchId = as.getCurrentEmployeeBranchId();
+        is.addInsurance(request.getProductId(), request.getSubscriberId(), request.getStartDate(), branchId);
+    }
+
+    @GetMapping("/insurance")
+    public List<Insurance> getInsurances() {
+        return is.getInsurances(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+
+    @GetMapping("/insurance/{id}")
+    public Insurance getInsuranceById(@PathVariable int id) {
+        if (as.isEmployeeLogin()) 
+            return is.getInsuranceByIdForEmployee(id, as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        return is.getInsuranceByIdForCustomer(id, as.getCurrentCustomerId());
+    }
+
+    @DeleteMapping("/insurance/{id}")
+    public void deleteInsurance(@PathVariable int id) {
+        is.deleteInsurance(id, as.getCurrentUserId());
+    }
+
+    @PutMapping("/insurance/{id}")
+    public void modifyInsurance(@PathVariable int id, @RequestBody InsuranceCreateRequest request) {
+        is.modifyInsurance(id, as.getCurrentUserId() ,request);
+    }
+
+    @PutMapping("/insurance/{id}/cancel")
+    public void cancelInsurance(@PathVariable Integer id) {
+        is.setInactiveById(id, as.getCurrentUserId());
+    }
+
+    @GetMapping("/product/{productId}/users")
+    public List<Customer> getCustomersByProductId(@PathVariable Integer productId) {
+        return is.getCustomersByProductId(productId);
+    }
+
+    @GetMapping("/product/{productId}/count")
+    public Integer countByBasedOnProductId(@PathVariable Integer productId) {
+        return is.countByBasedOnProductId(productId);
+    }
+
+    @GetMapping("/insurance/{id}/nextPaymentDate")
+    public LocalDate getNextPaymentDate(@PathVariable Integer id) {
+        return is.getNextPaymentDate(id);
+    }
+
+    @GetMapping("/insurance/{id}/payments")
+    public List<Payment> getPaymentsById(@PathVariable Integer id) {
+        return is.getAllPaymentsByInsuranceId(id, as.getCurrentUserId());
+    }
+
+    @GetMapping("/insurance/{id}/claims")
+    public List<Claim> getClaimsById(@PathVariable int id) {
+        return cs.getClaimsByInsuranceId(id);
+    }
+}
