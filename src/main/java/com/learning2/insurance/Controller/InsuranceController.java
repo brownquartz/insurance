@@ -39,6 +39,11 @@ public class InsuranceController {
         is.addInsurance(request.getProductId(), request.getSubscriberId(), request.getStartDate(), branchId);
     }
 
+    @PostMapping("/insurance/customer")
+    public void addInsuranceByCustomer(@RequestBody InsuranceCreateRequest request) {
+        is.addInsuranceByCustomer(as.getCurrentCustomerId(), request);
+    }
+
     @GetMapping("/insurance")
     public List<Insurance> getInsurances() {
         return is.getInsurances(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());

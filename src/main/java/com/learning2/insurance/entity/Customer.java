@@ -1,6 +1,7 @@
 package com.learning2.insurance.entity;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 import com.learning2.insurance.enums.CustomerStatus;
 
@@ -9,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 
 @Entity
 public class Customer {
@@ -16,9 +18,6 @@ public class Customer {
     @Id
     @GeneratedValue
     private int id;
-
-    // 나이
-    private Integer age;
 
     // 이름
     private String name;
@@ -48,12 +47,9 @@ public class Customer {
         this.id = id;
     }
 
-    public Integer getAge() {
-        return age;
-    }
-
-    public void setAge(Integer age) {
-        this.age = age;
+    @Transient
+    public int getAge() {
+        return Period.between(birthDate, LocalDate.now()).getYears();
     }
 
     public String getName() {

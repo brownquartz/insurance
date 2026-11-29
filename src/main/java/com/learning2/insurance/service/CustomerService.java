@@ -22,9 +22,9 @@ public class CustomerService {
         this.bs = bs;
     }
 
-    public void addNormalCustomer(Customer customer) {
+    public Customer addNormalCustomer(Customer customer) {
         customer.setStatus(CustomerStatus.GUEST);
-        cr.save(customer);
+        return cr.save(customer);
     }    
 
     public List<Customer> getAllCustomers(EmployeeRole role, Integer branchId) {
@@ -54,8 +54,6 @@ public class CustomerService {
                 before.setIsPersonal(customer.getIsPersonal());
             if (customer.getBirthDate() != null)
                 before.setBirthDate(customer.getBirthDate());
-            if (customer.getAge() != null)
-                before.setAge(customer.getAge());
             cr.save(before);
             return;
         }
@@ -69,4 +67,5 @@ public class CustomerService {
         }
         throw new ForbiddenException("not yours");
     }
+
 }

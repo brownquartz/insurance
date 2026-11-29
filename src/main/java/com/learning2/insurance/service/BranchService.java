@@ -88,4 +88,12 @@ public class BranchService {
         return getScoped.apply(getMyScopeBranchIds(myBranchId));
     }
 
+    public Branch getBranchByName(String branchName) {
+        return br.findByName(branchName);
+    }
+
+    public Branch getOnlineBranch() {
+        return getBranchByName("onlineBranch");
+    }
+
 }

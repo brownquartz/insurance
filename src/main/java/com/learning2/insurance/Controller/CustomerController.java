@@ -33,9 +33,9 @@ public class CustomerController {
     }
 
     @PostMapping
-    public void addNormalCustomer(@RequestBody Customer customer) {
+    public Customer addNormalCustomer(@RequestBody Customer customer) {
         customer.setStatus(CustomerStatus.GUEST);
-        cs.addNormalCustomer(customer);
+        return cs.addNormalCustomer(customer);
     }
 
     @GetMapping
@@ -66,6 +66,12 @@ public class CustomerController {
     public List<Insurance> getInsurancesById(@PathVariable Integer id) {
         int tokenCustomerId = ats.getCurrentCustomerId();
         return is.getInsurancesBySubscriberId(id, tokenCustomerId);
+    }
+
+    
+    @GetMapping("/me")
+    public Customer getCurrenCustomer() {
+        return ats.getCurrentCustomer();
     }
     
 }

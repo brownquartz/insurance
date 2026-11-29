@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.learning2.insurance.dto.AccountModifyRequest;
 import com.learning2.insurance.dto.AccountResponse;
+import com.learning2.insurance.dto.LocalAccountCustomerRequest;
 import com.learning2.insurance.dto.PasswordChangeRequest;
 import com.learning2.insurance.entity.LocalAccount;
 import com.learning2.insurance.service.AuthService;
@@ -29,8 +30,8 @@ public class LocalAccountController {
     }
 
     @PostMapping("/localAccount")
-    public void addLocalAccount(@RequestBody LocalAccount localAccount) {
-        las.addLocalAccount(localAccount);
+    public AccountResponse addLocalAccount(@RequestBody LocalAccountCustomerRequest request) {
+        return new AccountResponse(las.addLocalAccount(request));
     }
 
     @GetMapping("/localAccount/{id}")

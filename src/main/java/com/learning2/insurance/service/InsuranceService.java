@@ -34,26 +34,55 @@ public class InsuranceService {
     // 지금은 productId/subscriberId 둘 다 필수로 받음(단순화).
     // "둘 중 하나만 없어도 저장 가능"하게 만드는 건 나중에 별도 단계에서 다시 다룸.
     public void addInsurance(Integer productId, Integer subscriberId, LocalDate startDate, Integer branchId) {
-        List<Insurance> insurances = ir.findBySubscriberIdWhatIsActive(subscriberId);
+        validateConflictInsurance(subscriberId, productId);
+
+        Product product = pds.getProductById(productId);
+        Customer customer = cs.getCustomerById(subscriberId);
+
+        validateBadRequestException(product, customer);
+
+        Insurance insurance = new Insurance();
+        insurance.setBasedOnProduct(product);
+        insurance.setSubscriber(customer);
+        insurance.setStartDate(startDate);
+        insurance.setBranch(bs.getBranchById(branchId));
+        ir.save(insurance);
+        return;
+    }
+
+    private void validateConflictInsurance(int customerId, int productId) {
+        List<Insurance> insurances = ir.findBySubscriberIdWhatIsActive(customerId);
         for (Insurance ins : insurances) {
             if (ins.getBasedOnProduct().getId() == productId){
                 throw new ConflictException("user already has this product");
             }
         }
+    }
 
-        Product product = pds.getProductById(productId);
-        Customer customer = cs.getCustomerById(subscriberId);
-
+    private void validateBadRequestException(Product product, Customer customer) {
         if (product.getEligibleMinAge() <= customer.getAge() && LocalDate.now().isAfter(customer.getBirthDate()) ){
-            Insurance insurance = new Insurance();
-            insurance.setBasedOnProduct(product);
-            insurance.setSubscriber(customer);
-            insurance.setStartDate(startDate);
-            insurance.setBranch(bs.getBranchById(branchId));
-            ir.save(insurance);
             return;
         }
         throw new BadRequestException("user is so young");
+    }
+
+    public void addInsuranceByCustomer(int customerId, InsuranceCreateRequest request) {
+        validateConflictInsurance(customerId, request.getProductId());
+
+        Customer customer = cs.getCustomerById(customerId);
+        Product product = pds.getProductById(request.getProductId());
+        
+        validateBadRequestException(product, customer);
+
+        Insurance insurance = new Insurance();
+        insurance.setActive(true);
+        insurance.setBasedOnProduct(product);
+        if (bs.getOnlineBranch() == null) 
+            throw new NotFoundException("branch no exist");
+        insurance.setBranch(bs.getOnlineBranch());
+        insurance.setStartDate(request.getStartDate());
+        insurance.setSubscriber(customer);
+        ir.save(insurance);
     }
 
     public List<Insurance> getInsurances(EmployeeRole role, Integer myBranchId) {
@@ -159,4 +188,5 @@ public class InsuranceService {
             return pms.getAllPaymentsByInsuranceId(insuranceId);
         throw new ForbiddenException("not yours");
     }
+
 }

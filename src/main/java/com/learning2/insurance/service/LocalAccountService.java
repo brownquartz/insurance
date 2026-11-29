@@ -5,22 +5,29 @@ import java.util.Optional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.learning2.insurance.Repository.LocalAccountRepository;
 import com.learning2.insurance.dto.AccountModifyRequest;
+import com.learning2.insurance.dto.LocalAccountCustomerRequest;
 import com.learning2.insurance.dto.PasswordChangeRequest;
+import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.LocalAccount;
+import com.learning2.insurance.enums.CustomerStatus;
+import com.learning2.insurance.exception.ConflictException;
 import com.learning2.insurance.exception.ForbiddenException;
 import com.learning2.insurance.exception.NotFoundException;
 
 @Service 
 public class LocalAccountService {
     private LocalAccountRepository lar;
+    private CustomerService cus;
     private AccountService as;
     private PasswordEncoder pe;
 
-    public LocalAccountService(LocalAccountRepository lar, AccountService as, PasswordEncoder pe) {
+    public LocalAccountService(LocalAccountRepository lar, CustomerService cus, AccountService as, PasswordEncoder pe) {
         this.lar = lar;
+        this.cus = cus;
         this.as = as;
         this.pe = pe;
     }
@@ -34,10 +41,18 @@ public class LocalAccountService {
         return lar.findAll();
     }
 
-    public void addLocalAccount(LocalAccount localAccount) {
-        String password = pe.encode(localAccount.getPassword());
-        localAccount.setPassword(password);
-        lar.save(localAccount);
+    @Transactional 
+    public LocalAccount addLocalAccount(LocalAccountCustomerRequest request) {
+        if (lar.existsByAccountName(request.getAccountName())) 
+            throw new ConflictException("already exist accountName");
+        Customer customer = cus.addNormalCustomer(request.getCustomerType());
+
+        LocalAccount loa = request.getLocalAccountType();
+        String password = pe.encode(request.getPassword());
+        loa.setPassword(password);
+        loa.setCustomer(customer);
+
+        return lar.save(loa);
     }
 
     public void modifyLocalAccountById(Integer id, int tokenAccountId,AccountModifyRequest accountModifyRequest) {

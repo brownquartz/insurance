@@ -11,4 +11,6 @@ public interface BranchRepository extends JpaRepository<Branch, Integer> {
 
     @Query("SELECT B FROM Branch B WHERE B.parent.id = :branchId")
     List<Branch> getChildByBranchId(Integer branchId);
+
+    Branch findByName(String name);
 }

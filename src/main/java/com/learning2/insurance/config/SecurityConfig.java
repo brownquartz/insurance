@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers(PUBLIC_URLS_ANY_METHOD).permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_URLS_HTTPPOST).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_URLS_HTTPGET).permitAll()
+                .requestMatchers("/", "/*.html", "/css/**", "/js/**").permitAll()
                 // .requestMatchers(PUBLIC_URL_FORONLYADMIN).hasRole(null)
                 .anyRequest().authenticated());
         return http.build();
