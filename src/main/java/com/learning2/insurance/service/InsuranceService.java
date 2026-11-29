@@ -1,6 +1,7 @@
 package com.learning2.insurance.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,7 @@ import com.learning2.insurance.entity.Payment;
 import com.learning2.insurance.entity.Product;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.enums.EmployeeRole;
+import com.learning2.insurance.enums.InsuranceStatus;
 import com.learning2.insurance.exception.*;
 
 @Service
@@ -46,24 +48,9 @@ public class InsuranceService {
         insurance.setSubscriber(customer);
         insurance.setStartDate(startDate);
         insurance.setBranch(bs.getBranchById(branchId));
+        insurance.setStatus(InsuranceStatus.APPROVED);
         ir.save(insurance);
         return;
-    }
-
-    private void validateConflictInsurance(int customerId, int productId) {
-        List<Insurance> insurances = ir.findBySubscriberIdWhatIsActive(customerId);
-        for (Insurance ins : insurances) {
-            if (ins.getBasedOnProduct().getId() == productId){
-                throw new ConflictException("user already has this product");
-            }
-        }
-    }
-
-    private void validateBadRequestException(Product product, Customer customer) {
-        if (product.getEligibleMinAge() <= customer.getAge() && LocalDate.now().isAfter(customer.getBirthDate()) ){
-            return;
-        }
-        throw new BadRequestException("user is so young");
     }
 
     public void addInsuranceByCustomer(int customerId, InsuranceCreateRequest request) {
@@ -75,7 +62,7 @@ public class InsuranceService {
         validateBadRequestException(product, customer);
 
         Insurance insurance = new Insurance();
-        insurance.setActive(true);
+        insurance.setStatus(InsuranceStatus.PENDING);
         insurance.setBasedOnProduct(product);
         if (bs.getOnlineBranch() == null) 
             throw new NotFoundException("branch no exist");
@@ -83,6 +70,23 @@ public class InsuranceService {
         insurance.setStartDate(request.getStartDate());
         insurance.setSubscriber(customer);
         ir.save(insurance);
+    }
+
+    private void validateConflictInsurance(int customerId, int productId) {
+        List<Insurance> insurances = ir.findBySubscriberId(customerId);
+        for (Insurance ins : insurances) {
+            if (ins.getBasedOnProduct().getId() == productId 
+            && (ins.getStatus() == InsuranceStatus.APPROVED || ins.getStatus() == InsuranceStatus.PENDING)){
+                throw new ConflictException("user already has this product");
+            }
+        }
+    }
+
+    private void validateBadRequestException(Product product, Customer customer) {
+        if (product.getEligibleMinAge() <= customer.getAge() && LocalDate.now().isAfter(customer.getBirthDate()) ){
+            return;
+        }
+        throw new BadRequestException("user is so young");
     }
 
     public List<Insurance> getInsurances(EmployeeRole role, Integer myBranchId) {
@@ -148,7 +152,7 @@ public class InsuranceService {
     public void setInactiveById(Integer insuranceId, Integer subscriberId) {
         Insurance insurance = getInsuranceById(insuranceId);
         if (insurance.getSubscriber().getId() == subscriberId) {
-            insurance.setActive(false);
+            insurance.setStatus(InsuranceStatus.CANCELLED);
             ir.save(insurance);
             return;
         } 
@@ -187,6 +191,28 @@ public class InsuranceService {
         if (getInsuranceById(insuranceId).getSubscriber().getId() == tokenUserId)
             return pms.getAllPaymentsByInsuranceId(insuranceId);
         throw new ForbiddenException("not yours");
+    }
+
+    public List<Insurance> getInsurancesStatusPending(EmployeeRole role, Integer myBranchId) {
+        List<Insurance> insurances = getInsurances(role, myBranchId);
+        List<Insurance> pendingList = new ArrayList<>();
+        for (Insurance ins : insurances) {
+            if (ins.getStatus() == InsuranceStatus.PENDING)
+                pendingList.add(ins);
+        }
+        return pendingList;
+    }
+
+    public void approveInsurance(Integer id, EmployeeRole role, Integer branchId) {
+        Insurance ins = getInsuranceByIdForEmployee(id, role, branchId);
+        ins.setStatus(InsuranceStatus.APPROVED);
+        ir.save(ins);
+    }
+
+    public void rejectInsurance(Integer id, EmployeeRole role, Integer branchId) {
+        Insurance ins = getInsuranceByIdForEmployee(id, role, branchId);
+        ins.setStatus(InsuranceStatus.REJECTED);
+        ir.save(ins);
     }
 
 }

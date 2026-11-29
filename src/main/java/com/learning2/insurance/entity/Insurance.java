@@ -2,6 +2,8 @@ package com.learning2.insurance.entity;
 
 import java.time.LocalDate;
 
+import com.learning2.insurance.enums.InsuranceStatus;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -29,8 +31,7 @@ public class Insurance {
     // 가입일(이 가입건이 시작된 날짜)
     private LocalDate startDate;
 
-    // 이 가입건이 현재 유효한(효력이 있는) 상태인지 — 만료/해지되면 false가 되어야 함
-    private Boolean active = true;
+    private InsuranceStatus status;
 
     @ManyToOne 
     private Branch branch;
@@ -78,11 +79,12 @@ public class Insurance {
         this.startDate = startDate;
     }
 
-    public Boolean getActive() {
-        return active;
+    public InsuranceStatus getStatus() {
+        return status;
     }
 
-    public void setActive(Boolean active) {
-        this.active = active;
+    public void setStatus(InsuranceStatus status) {
+        this.status = status;
     }
+
 }

@@ -95,4 +95,19 @@ public class InsuranceController {
     public List<Claim> getClaimsById(@PathVariable int id) {
         return cs.getClaimsByInsuranceId(id);
     }
+
+    @GetMapping("/insurance/pending")
+    public List<Insurance> getInsurancesStatusPending() {
+        return is.getInsurancesStatusPending(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+
+    @PutMapping("/insurance/{id}/approve")
+    public void approveInsurance(@PathVariable int id) {
+        is.approveInsurance(id, as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+
+    @PutMapping("/insurance/{id}/reject")
+    public void rejectInsurance(@PathVariable int id) {
+        is.rejectInsurance(id, as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
 }

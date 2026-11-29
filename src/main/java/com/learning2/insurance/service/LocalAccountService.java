@@ -13,7 +13,6 @@ import com.learning2.insurance.dto.LocalAccountCustomerRequest;
 import com.learning2.insurance.dto.PasswordChangeRequest;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.LocalAccount;
-import com.learning2.insurance.enums.CustomerStatus;
 import com.learning2.insurance.exception.ConflictException;
 import com.learning2.insurance.exception.ForbiddenException;
 import com.learning2.insurance.exception.NotFoundException;

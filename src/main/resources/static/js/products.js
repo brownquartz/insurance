@@ -1,6 +1,16 @@
 
 getActiveProducts();
+updateAuthUI();
 document.getElementById("applyCancel").addEventListener("click", hiddenApplyModal);
+
+function updateAuthUI() {
+    const loggedIn = localStorage.getItem("customerToken") !== null
+
+    document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+    document.getElementById("loginLink").classList.toggle("hidden", loggedIn);
+    document.getElementById("navMyInsurances").classList.toggle("hidden", !loggedIn);
+    document.getElementById("navMypage").classList.toggle("hidden", !loggedIn);
+}
 
 const applyFormHtml = document.getElementById("applyForm");
 applyFormHtml.addEventListener("submit", applySubmit);

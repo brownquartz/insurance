@@ -10,14 +10,12 @@ import com.learning2.insurance.Repository.BranchRepository;
 import com.learning2.insurance.Repository.CustomerRepository;
 import com.learning2.insurance.Repository.EmployeeAccountRepository;
 import com.learning2.insurance.Repository.EmployeeRepository;
-import com.learning2.insurance.Repository.InsuranceRepository;
 import com.learning2.insurance.Repository.LocalAccountRepository;
 import com.learning2.insurance.Repository.ProductRepository;
 import com.learning2.insurance.entity.Branch;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.Employee;
 import com.learning2.insurance.entity.EmployeeAccount;
-import com.learning2.insurance.entity.Insurance;
 import com.learning2.insurance.entity.LocalAccount;
 import com.learning2.insurance.entity.Product;
 import com.learning2.insurance.enums.BranchLevel;
@@ -30,17 +28,15 @@ public class AdminSeeder implements CommandLineRunner {
     private EmployeeAccountRepository ear;
     private PasswordEncoder pe;
     private BranchRepository br;
-    private InsuranceRepository isr;
     private ProductRepository pr;   
     private CustomerRepository cur;
     private LocalAccountRepository lar;
     
-    public AdminSeeder(EmployeeRepository er, EmployeeAccountRepository ear, PasswordEncoder pe, BranchRepository br, InsuranceRepository isr, ProductRepository pr, CustomerRepository cur, LocalAccountRepository lar) {
+    public AdminSeeder(EmployeeRepository er, EmployeeAccountRepository ear, PasswordEncoder pe, BranchRepository br, ProductRepository pr, CustomerRepository cur, LocalAccountRepository lar) {
         this.er = er;
         this.ear = ear;
         this.pe = pe;
         this.br = br;
-        this.isr = isr;
         this.pr = pr;
         this.cur = cur;
         this.lar = lar;
