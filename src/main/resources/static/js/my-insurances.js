@@ -49,20 +49,42 @@ async function getInsurances() {
         clone.querySelector(`[data-field="productName"]`).textContent =
             result.basedOnProduct.name;
         const badgeEl = clone.querySelector(`[data-field="statusBadge"]`);
-        if (result.active) {
-            badgeEl.textContent = "active";
-            badgeEl.classList.add("badge-success");
-        } else {
-            badgeEl.textContent = "inactive";
-            badgeEl.classList.add("badge-neutral");
+        let status = "";
+        let badge = "";
+        if (result.status === "PENDING") {
+            status = "심사중";
+            badge = "badge-warning";
+        } else if (result.status === "APPROVED") {
+            status = "가입중";
+            badge = "badge-success";
+        } else if (result.status === "REJECTED") {
+            status = "거절됨";
+            badge = "badge-danger";
+        } else if (result.status === "CANCELLED") {
+            status = "해지됨";
+            badge = "badge-neutral";
         }
+        badgeEl.textContent = status;
+        badgeEl.classList.add(badge);
+
         clone.querySelector(`[data-field="startDate"]`).textContent =
             result.startDate;
-        // clone.querySelector(`[data-field="nextPaymentDate"]`).textContent =
-        //     result.startDate + result.product.paymentCycleByMonths; 
+        const nextPaymentDateField = clone.querySelector(`[data-field="nextPaymentDate"]`);
         clone.querySelector(`[data-action="detail"]`).href = 
             `insurance-detail.html?id=${result.id}`;
         
         insuranceListHtml.appendChild(clone);
+
+        fetch(`/insurance/${result.id}/nextPaymentDate`, {
+            method: "GET",
+            headers: {
+                "Authorization" : "Bearer " + localStorage.getItem("customerToken"),
+                "Content-Type" : "application/json"
+            }
+        }).then(response => response.text())
+        .then(text => {
+            const date = text ? JSON.parse(text) : null;
+            nextPaymentDateField.textContent = date ?? "없음";
+        })
     });
 }

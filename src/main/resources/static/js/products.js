@@ -92,5 +92,6 @@ async function applySubmit(event) {
         alert("cant apply");
         return;
     }
+    hiddenApplyModal();
 
 }

@@ -51,7 +51,7 @@ public class AdminSeeder implements CommandLineRunner {
             employee.setRole(EmployeeRole.ADMIN);
             
             EmployeeAccount employeeAccount = new EmployeeAccount();
-            employeeAccount.setAccountName("testEmpAcc_AccountName");
+            employeeAccount.setAccountName("emp");
             employeeAccount.setEmployee(employee);
             employeeAccount.setMustChangePassword(false);
             employeeAccount.setNickname("testEmpAcc_NickName");
@@ -69,12 +69,12 @@ public class AdminSeeder implements CommandLineRunner {
 
         if (pr.count() == 0) {
             
-            for (int i = 0 ; i < 5 ; i ++) {
+            for (int i = 0 ; i < 10 ; i ++) {
                 Product prd = new Product();
                 prd.setName("Product" + (i+1));
                 prd.setPaymentCycleByMonths(i+1);
                 prd.setEligibleMinAge((i+1) * 10);
-                LocalDate endDate = LocalDate.now().minusDays(1).plusDays(i);
+                LocalDate endDate = LocalDate.now().plusDays(i);
                 prd.setSaleEndDate(endDate);
                 prd.setBaseBenefitAmount((i+1) * 100);
                 prd.setBasePremiumAmount((i+1) * 1000);
@@ -92,7 +92,7 @@ public class AdminSeeder implements CommandLineRunner {
             cur.save(cus);
 
             LocalAccount la = new LocalAccount();
-            la.setAccountName("parkAccountName");
+            la.setAccountName("acc");
             la.setCustomer(cus);
             la.setNickname("parkNickName");
             la.setPassword(pe.encode("1"));
