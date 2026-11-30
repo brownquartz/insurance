@@ -29,7 +29,7 @@ async function loginSubmit(event) {
         }
         const token = await response.text();
         localStorage.setItem("employeeToken",token);
-        document.location.href = "employee-reivew.html";
+        document.location.href = "employee-review.html";
     } catch(error) {
         const loginErrorHtml = document.getElementById("loginError");
         loginErrorHtml.innerHTML = `<p>${error.message}</p>`;
