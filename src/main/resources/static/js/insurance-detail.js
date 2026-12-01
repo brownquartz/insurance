@@ -73,6 +73,9 @@ async function getInsuranceDetail() {
         btnCancelInsurance.addEventListener("click", () => cancelInsurance(insuranceDetail.status));
         document.getElementById("cancelInsuranceBtn").textContent = cancelBtnText;
     }
+
+    getPayment();
+    getClaims();
 }
 
 async function cancelInsurance(status) {
@@ -103,4 +106,98 @@ async function cancelInsurance(status) {
         return;
     }
     document.location.href = redirectHref;
+}
+
+async function getPayment() {
+    const fetchGetPayment = await fetch(`/insurance/${insuranceId}/payments`, {
+        headers: {
+            "Authorization" : "Bearer " + token,
+            "Content-Type" : "application/json"
+        }
+    });
+    if (!fetchGetPayment.ok) {
+        const detailErrorHtml = document.getElementById("detailError");
+        detailErrorHtml.innerHTML += `<p>cant get payment</p>`;
+        return;
+    }
+    const paymentInfo = await fetchGetPayment.json();
+    if (paymentInfo.length === 0) {
+        const paymentEmptyHtml = document.getElementById("paymentEmpty");
+        paymentEmptyHtml.classList.remove("hidden");
+        return;
+    }
+
+    const templateHtml = document.getElementById("paymentRowTemplate");
+    const paymentTableHtml = document.getElementById("paymentTableBody");
+    paymentInfo.forEach(payment => {
+        const clone = templateHtml.content.cloneNode(true);
+        clone.querySelector(`[data-field="paymentDate"]`).innerHTML = payment.paymentDate;
+        clone.querySelector(`[data-field="actuallyPaidDate"]`).innerHTML = payment.actuallyPaidDate ?? "-";
+        clone.querySelector(`[data-field="toPayAmount"]`).innerHTML = payment.toPayAmount;
+        clone.querySelector(`[data-field="paidAmount"]`).innerHTML = payment.paidAmount ?? "-";
+        paymentTableHtml.appendChild(clone);
+    });
+}
+
+async function getClaims() {
+    const fetchGetClaims = await fetch(`/insurance/${insuranceId}/claims`, {
+        method : "GET",
+        headers: {
+            "Authorization" : "Bearer " + token,
+            "Content-Type" : "application/json"
+        }
+    });
+    if (!fetchGetClaims) {
+        // err
+        alert("cant get claims");
+        return;
+    }
+
+    const claimsInfo = await fetchGetClaims.json();
+    if (claimsInfo.length === 0) {
+        document.getElementById("claimEmpty").classList.remove("hidden");
+        return;
+    }
+
+    const claimItemTemplate = document.getElementById("claimItemTemplate");
+    const claimListHtml = document.getElementById("claimList");
+    claimsInfo.forEach(claim => {
+        const clone = claimItemTemplate.content.cloneNode(true);
+        clone.querySelector(`.list-item`).dataset.dataClaimId = claim.id;
+        let status = "-";
+        let badge = "";
+        const statusBadge = clone.querySelector(`[data-field="statusBadge"]`);
+        if (claim.status === "SUBMITTED") {
+            status = "신청 완료"
+            badge = "badge-warning";
+        } else if (claim.status === "PENDING") {
+            status = "보류"
+            badge = "badge-warning";
+        } else if (claim.status === "APPROVED") {
+            status = "승인"
+            badge = "badge-neutral";
+        } else if (claim.status === "PAID") {
+            status = "지급 완료"
+            badge = "badge-success";
+        } else if (claim.status === "REFUSED") {
+            status = "거부"
+            badge = "badge-danger";
+        } 
+        statusBadge.innerHTML = status;
+        statusBadge.classList.add(badge);
+
+        clone.querySelector(`[data-field="requestedAmount"]`).innerHTML = claim.requestedAmount;
+        clone.querySelector(`[data-field="submittedDate"]`).innerHTML = claim.submittedDate;
+
+        claimListHtml.appendChild(clone);
+    });
+
+    const claimSubmitBtn = document.getElementById("claimSubmit");
+    claimSubmitBtn.addEventListener("submit", claimSubmit);
+}
+
+async function claimSubmit(event) {
+    event.prevenDefault();
+
+    
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.learning2.insurance.dto.AddClaimRequest;
 import com.learning2.insurance.entity.Claim;
 import com.learning2.insurance.entity.ClaimHistory;
 import com.learning2.insurance.enums.ClaimStatus;
@@ -29,10 +30,16 @@ public class ClaimController {
         this.as = as;
     }
 
-    @PostMapping
-    public void addClaim(@RequestBody Claim claim) {
-        cs.addClaim(claim);
-    }
+    // @PostMapping
+    // public void addClaim(@RequestBody Claim claim) {
+    //     cs.addClaim(claim);
+    // }
+
+    // @PostMapping("/{insuranceId}")
+    // public void addClaim(@PathVariable int insuranceId, @RequestBody AddClaimRequest request) {
+        
+    // }
+    
 
     @GetMapping("/{id}")
     public Claim getClaimById(@PathVariable int id) {

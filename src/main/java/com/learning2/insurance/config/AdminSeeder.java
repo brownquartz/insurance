@@ -10,17 +10,22 @@ import com.learning2.insurance.Repository.BranchRepository;
 import com.learning2.insurance.Repository.CustomerRepository;
 import com.learning2.insurance.Repository.EmployeeAccountRepository;
 import com.learning2.insurance.Repository.EmployeeRepository;
+import com.learning2.insurance.Repository.InsuranceRepository;
 import com.learning2.insurance.Repository.LocalAccountRepository;
+import com.learning2.insurance.Repository.PaymentRepository;
 import com.learning2.insurance.Repository.ProductRepository;
 import com.learning2.insurance.entity.Branch;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.Employee;
 import com.learning2.insurance.entity.EmployeeAccount;
+import com.learning2.insurance.entity.Insurance;
 import com.learning2.insurance.entity.LocalAccount;
+import com.learning2.insurance.entity.Payment;
 import com.learning2.insurance.entity.Product;
 import com.learning2.insurance.enums.BranchLevel;
 import com.learning2.insurance.enums.CustomerStatus;
 import com.learning2.insurance.enums.EmployeeRole;
+import com.learning2.insurance.enums.InsuranceStatus;
 
 @Component
 public class AdminSeeder implements CommandLineRunner {
@@ -31,8 +36,10 @@ public class AdminSeeder implements CommandLineRunner {
     private ProductRepository pr;   
     private CustomerRepository cur;
     private LocalAccountRepository lar;
-    
-    public AdminSeeder(EmployeeRepository er, EmployeeAccountRepository ear, PasswordEncoder pe, BranchRepository br, ProductRepository pr, CustomerRepository cur, LocalAccountRepository lar) {
+    private InsuranceRepository ir;
+    private PaymentRepository payr;
+
+    public AdminSeeder(EmployeeRepository er, EmployeeAccountRepository ear, PasswordEncoder pe, BranchRepository br, ProductRepository pr, CustomerRepository cur, LocalAccountRepository lar, InsuranceRepository ir, PaymentRepository payr) {
         this.er = er;
         this.ear = ear;
         this.pe = pe;
@@ -40,6 +47,8 @@ public class AdminSeeder implements CommandLineRunner {
         this.pr = pr;
         this.cur = cur;
         this.lar = lar;
+        this.ir = ir;
+        this.payr = payr;
 
     }
 
@@ -73,7 +82,7 @@ public class AdminSeeder implements CommandLineRunner {
                 Product prd = new Product();
                 prd.setName("Product" + (i+1));
                 prd.setPaymentCycleByMonths(i+1);
-                prd.setEligibleMinAge((i+1) * 10);
+                prd.setEligibleMinAge((i+1) * 4);
                 LocalDate endDate = LocalDate.now().plusDays(i);
                 prd.setSaleEndDate(endDate);
                 prd.setBaseBenefitAmount((i+1) * 100);
@@ -86,7 +95,7 @@ public class AdminSeeder implements CommandLineRunner {
         if (cur.count() == 0) {
             Customer cus = new Customer();
             cus.setIsPersonal(true);
-            cus.setBirthDate(LocalDate.now().minusYears(20));
+            cus.setBirthDate(LocalDate.now().minusYears(30));
             cus.setStatus(CustomerStatus.GUEST);
             cus.setName("parkName");
             cur.save(cus);
@@ -97,6 +106,42 @@ public class AdminSeeder implements CommandLineRunner {
             la.setNickname("parkNickName");
             la.setPassword(pe.encode("1"));
             lar.save(la);
+        }
+
+        if (ir.count() == 0) {
+            Customer seededCustomer = lar.findByAccountName("acc").orElseThrow().getCustomer();
+            Branch onlineBranch = br.findByName("onlineBranch");
+            Product product = pr.findAll().get(0);
+
+            Insurance insurance = new Insurance();
+            insurance.setSubscriber(seededCustomer);
+            insurance.setBasedOnProduct(product);
+            insurance.setBranch(onlineBranch);
+            insurance.setStartDate(LocalDate.now().minusMonths(2));
+            insurance.setStatus(InsuranceStatus.APPROVED);
+            ir.save(insurance);
+
+            Payment paidOnTime = new Payment();
+            paidOnTime.setInsurance(insurance);
+            paidOnTime.setPaymentDate(LocalDate.now().minusMonths(2));
+            paidOnTime.setToPayAmount(product.getBasePremiumAmount());
+            paidOnTime.setActuallyPaidDate(LocalDate.now().minusMonths(2));
+            paidOnTime.setPaidAmount(product.getBasePremiumAmount());
+            payr.save(paidOnTime);
+
+            Payment paidLate = new Payment();
+            paidLate.setInsurance(insurance);
+            paidLate.setPaymentDate(LocalDate.now().minusMonths(1));
+            paidLate.setToPayAmount(product.getBasePremiumAmount());
+            paidLate.setActuallyPaidDate(LocalDate.now().minusMonths(1).plusDays(2));
+            paidLate.setPaidAmount(product.getBasePremiumAmount());
+            payr.save(paidLate);
+
+            Payment upcoming = new Payment();
+            upcoming.setInsurance(insurance);
+            upcoming.setPaymentDate(LocalDate.now());
+            upcoming.setToPayAmount(product.getBasePremiumAmount());
+            payr.save(upcoming);
         }
     }
 }

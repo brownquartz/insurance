@@ -10,11 +10,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.learning2.insurance.dto.AddClaimRequest;
 import com.learning2.insurance.dto.InsuranceCreateRequest;
 import com.learning2.insurance.entity.Claim;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.Insurance;
 import com.learning2.insurance.entity.Payment;
+import com.learning2.insurance.enums.ClaimStatus;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.ClaimService;
 import com.learning2.insurance.service.InsuranceService;
@@ -38,6 +40,30 @@ public class InsuranceController {
         Integer branchId = as.getCurrentEmployeeBranchId();
         is.addInsurance(request.getProductId(), request.getSubscriberId(), request.getStartDate(), branchId);
     }
+
+    // 고객용 청구 신청
+    @PostMapping("/insurance/{id}/customer/claim")
+    public void addClaimByCustomer(@PathVariable int id, @RequestBody AddClaimRequest request) {
+        Insurance insurance = is.getInsuranceByIdForCustomer(id, as.getCurrentCustomerId());
+        Claim claim = new Claim();
+        claim.setInsurance(insurance);
+        claim.setStatus(ClaimStatus.SUBMITTED);
+        claim.setRequestedAmount(request.getRequestedAmount());
+        claim.setSubmittedDate(request.getSubmittedDate());
+        cs.addClaim(claim);
+    }    
+
+    // 직원용 청구 신청
+    @PostMapping("/insurance/{id}/employee/claim")
+    public void addClaimByEmployee(@PathVariable int id, @RequestBody AddClaimRequest request) {
+        Insurance insurance = is.getInsuranceByIdForEmployee(id, as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        Claim claim = new Claim();
+        claim.setInsurance(insurance);
+        claim.setStatus(ClaimStatus.SUBMITTED);
+        claim.setRequestedAmount(request.getRequestedAmount());
+        claim.setSubmittedDate(request.getSubmittedDate());
+        cs.addClaim(claim);
+    }   
 
     @PostMapping("/insurance/customer")
     public void addInsuranceByCustomer(@RequestBody InsuranceCreateRequest request) {
@@ -93,6 +119,10 @@ public class InsuranceController {
 
     @GetMapping("/insurance/{id}/claims")
     public List<Claim> getClaimsById(@PathVariable int id) {
+        if(as.isEmployeeLogin())
+            is.getInsuranceByIdForEmployee(id, as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        else
+            is.getInsuranceByIdForCustomer(id, as.getCurrentCustomerId());
         return cs.getClaimsByInsuranceId(id);
     }
 
