@@ -147,7 +147,7 @@ async function getClaims() {
             "Content-Type" : "application/json"
         }
     });
-    if (!fetchGetClaims) {
+    if (!fetchGetClaims.ok) {
         // err
         alert("cant get claims");
         return;
@@ -163,7 +163,7 @@ async function getClaims() {
     const claimListHtml = document.getElementById("claimList");
     claimsInfo.forEach(claim => {
         const clone = claimItemTemplate.content.cloneNode(true);
-        clone.querySelector(`.list-item`).dataset.dataClaimId = claim.id;
+        clone.querySelector(`.list-item`).dataset.claimId = claim.id;
         let status = "-";
         let badge = "";
         const statusBadge = clone.querySelector(`[data-field="statusBadge"]`);
@@ -191,13 +191,37 @@ async function getClaims() {
 
         claimListHtml.appendChild(clone);
     });
-
-    const claimSubmitBtn = document.getElementById("claimSubmit");
-    claimSubmitBtn.addEventListener("submit", claimSubmit);
+    
 }
 
-async function claimSubmit(event) {
-    event.prevenDefault();
+const claimFormHtml = document.getElementById("claimForm");
+claimFormHtml.addEventListener("submit", claimSubmit);
 
-    
+async function claimSubmit(event) {
+    event.preventDefault();
+
+    const requestedAmountHtml = document.getElementById("requestedAmount");
+    const submittedDateHtml = document.getElementById("submittedDate");
+
+    const fetchAddClaim = await fetch(`/insurance/${insuranceId}/customer/claim`, {
+        method: "POST",
+        headers: {
+            "Authorization" : "Bearer " + token,
+            "Content-Type" : "application/json"
+        },
+        body : JSON.stringify({
+            requestedAmount : requestedAmountHtml.value,
+            submittedDate : submittedDateHtml.value
+        })
+    });
+    if (!fetchAddClaim.ok) {
+        const claimFormErrorHtml = document.getElementById("claimFormError");
+        claimFormErrorHtml.classList.remove("hidden");
+        claimFormErrorHtml.innerHTML = `<p>failed add claim</p>`
+        return;
+    }
+
+    requestedAmountHtml.value = "";
+    submittedDateHtml.value = "";
+    document.location.href = `insurance-detail.html?id=${insuranceId}`;
 }
