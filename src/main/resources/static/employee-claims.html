@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>청구 심사 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html" class="active">청구 심사</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>보험금 청구 심사</h1>
+          <p class="page-sub">접수된 청구 건을 확인하고 승인/거절하세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="claimReviewError"></div>
+      <div class="alert alert-success hidden" id="claimReviewSuccess"></div>
+
+      <div class="list" id="claimReviewList"></div>
+
+      <div class="empty-state hidden" id="claimReviewEmpty">
+        <p>심사 대기 중인 청구가 없습니다.</p>
+      </div>
+    </main>
+  </div>
+
+  <template id="claimReviewItemTemplate">
+    <div class="list-item" data-claim-id="">
+      <div class="list-item-main">
+        <div class="list-item-title" data-field="productName"></div>
+        <div class="list-item-meta">
+          <span class="badge" data-field="statusBadge"></span>
+          <span>신청자 <span data-field="customerName"></span></span>
+          <span>청구 금액 <span data-field="requestedAmount"></span></span>
+          <span>신청일 <span data-field="submittedDate"></span></span>
+        </div>
+      </div>
+      <div class="list-item-action flex gap-sm">
+        <button type="button" class="btn btn-danger btn-sm" data-action="reject">거절</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="approve">승인</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-claims.js" defer></script>
+</body>
+</html>

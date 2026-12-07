@@ -17,6 +17,8 @@ import com.learning2.insurance.entity.ClaimHistory;
 import com.learning2.insurance.enums.ClaimStatus;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.ClaimService;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController 
@@ -75,5 +77,11 @@ public class ClaimController {
     public void modifyStatusById(@PathVariable Integer id, @RequestBody ClaimStatus status) {
         cs.setStatusById(id, status, as.getCurrentEmployeeRole());
     }
+
+    @GetMapping("/pending")
+    public List<Claim> getClaimsNeedingReview() {
+        return cs.getClaimsNeedingReview(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+    
     
 }

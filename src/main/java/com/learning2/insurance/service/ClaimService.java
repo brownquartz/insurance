@@ -94,4 +94,9 @@ public class ClaimService {
         throw new ForbiddenException("not valid role");
     }
 
+    public List<Claim> getClaimsNeedingReview(EmployeeRole role, Integer branchId) {
+        List<Claim> allClaims = getAllClaims(role, branchId);
+        return allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.SUBMITTED).toList();
+    }
+
 }
