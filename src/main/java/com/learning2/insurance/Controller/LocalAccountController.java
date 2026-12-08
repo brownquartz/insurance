@@ -11,13 +11,16 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.learning2.insurance.dto.AccountForMyPage;
 import com.learning2.insurance.dto.AccountModifyRequest;
 import com.learning2.insurance.dto.AccountResponse;
 import com.learning2.insurance.dto.LocalAccountCustomerRequest;
 import com.learning2.insurance.dto.PasswordChangeRequest;
+import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.LocalAccount;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.LocalAccountService;
+
 
 @RestController 
 public class LocalAccountController {
@@ -38,6 +41,25 @@ public class LocalAccountController {
     public AccountResponse getLocalAccountById(@PathVariable Integer id) {
         return new AccountResponse(las.getLocalAccountById(id));
     }
+
+    @GetMapping("/localAccount/me")
+    public AccountForMyPage getLocalAccountForMyPage() {
+        AccountForMyPage acc = new AccountForMyPage();
+        LocalAccount lac = las.getLocalAccountById(as.getCurrentLocalAccountId());
+        Customer cus = lac.getCustomer();        
+        
+        acc.setAccountId(lac.getId());
+        acc.setAccountName(lac.getAccountName());
+        acc.setNickname(lac.getNickname());
+        acc.setPassword(lac.getPassword());
+
+        acc.setCustomerId(cus.getId());
+        acc.setBirthDate(cus.getBirthDate());
+        acc.setIsPersonal(cus.getIsPersonal());
+        acc.setName(cus.getName());
+
+        return acc;
+    }    
 
     @GetMapping("/localAccount")
     public List<AccountResponse> getLocalAccounts() {

@@ -35,11 +35,6 @@ public class CustomerService {
         return cr.findByInsuranceBranchIdIn(branchIds);
     }
 
-    // public List<Customer> getCustomersByEmployeeRole(EmployeeRole role) {
-    //     if (role.canManageTarget(EmployeeRole.))
-    //     return ur.findAll();
-    // }
-
     public Customer getCustomerById(Integer id) {
         Optional<Customer> customer = cr.findById(id);
         return customer.orElseThrow(() -> new NotFoundException("customer err"));

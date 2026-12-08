@@ -5,19 +5,16 @@ import java.util.List;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.learning2.insurance.dto.AddClaimRequest;
 import com.learning2.insurance.entity.Claim;
 import com.learning2.insurance.entity.ClaimHistory;
 import com.learning2.insurance.enums.ClaimStatus;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.ClaimService;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 
@@ -31,17 +28,6 @@ public class ClaimController {
         this.cs = cs;
         this.as = as;
     }
-
-    // @PostMapping
-    // public void addClaim(@RequestBody Claim claim) {
-    //     cs.addClaim(claim);
-    // }
-
-    // @PostMapping("/{insuranceId}")
-    // public void addClaim(@PathVariable int insuranceId, @RequestBody AddClaimRequest request) {
-        
-    // }
-    
 
     @GetMapping("/{id}")
     public Claim getClaimById(@PathVariable int id) {
