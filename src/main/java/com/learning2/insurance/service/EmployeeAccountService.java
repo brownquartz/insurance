@@ -38,13 +38,13 @@ public class EmployeeAccountService {
         return employee.orElseThrow(() -> new NotFoundException("employee err"));
     }
 
-    public void modifyEmployeeAccount(int id, int tokenEmployeeId, EmployeeAccount employeeAccount) {
+    public EmployeeAccount modifyEmployeeAccount(int id, int tokenEmployeeId, EmployeeAccount employeeAccount) {
         if (id == tokenEmployeeId) {
             EmployeeAccount before = getEmployeeAccountById(id);
             if (employeeAccount.getAccountName() != null)
                 before.setAccountName(employeeAccount.getAccountName());
             ear.save(before);
-            return;
+            return before;
         }
         throw new ForbiddenException("not yours");
     }

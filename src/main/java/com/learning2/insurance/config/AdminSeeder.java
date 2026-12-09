@@ -62,9 +62,9 @@ public class AdminSeeder implements CommandLineRunner {
             EmployeeAccount employeeAccount = new EmployeeAccount();
             employeeAccount.setAccountName("emp");
             employeeAccount.setEmployee(employee);
-            employeeAccount.setMustChangePassword(false);
+            employeeAccount.setMustChangePassword(true);
             employeeAccount.setNickname("testEmpAcc_NickName");
-            employeeAccount.setPassword(pe.encode("123"));
+            employeeAccount.setPassword(pe.encode("1"));
 
             er.save(employee);
             ear.save(employeeAccount);

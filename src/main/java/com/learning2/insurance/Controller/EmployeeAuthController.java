@@ -82,8 +82,11 @@ public class EmployeeAuthController {
     }
 
     @PostMapping("/password")
-    public void modifyEmployeeAccountPassword(@RequestBody PasswordChangeRequest request) {
-        eas.modifyEmployeeAccountPasswordById(as.getCurrentEmployeeAccountId(), request);
+    public String modifyEmployeeAccountPassword(@RequestBody PasswordChangeRequest request) {
+        int employeeAccountId = as.getCurrentEmployeeAccountId();
+        eas.modifyEmployeeAccountPasswordById(employeeAccountId, request);
+        EmployeeAccount acc = eas.getEmployeeAccountById(employeeAccountId);
+        return GenerateToken(acc.getAccountName(), false);
     }
     
     @DeleteMapping ("/{id}")
