@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고객 관리 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html">청구 심사</a>
+          <a href="employee-customers.html" class="active">고객 관리</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>고객 관리</h1>
+          <p class="page-sub">내 담당 범위의 고객 목록을 확인하세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="customerListError"></div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>나이</th>
+              <th>구분</th>
+              <th>상태</th>
+              <th>생년월일</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="customerEmpty">
+        <p>조회되는 고객이 없습니다.</p>
+      </div>
+    </main>
+  </div>
+
+  <template id="customerRowTemplate">
+    <tr>
+      <td data-field="name"></td>
+      <td data-field="age"></td>
+      <td data-field="isPersonal"></td>
+      <td><span class="badge" data-field="statusBadge"></span></td>
+      <td data-field="birthDate"></td>
+    </tr>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-customers.js" defer></script>
+</body>
+</html>
