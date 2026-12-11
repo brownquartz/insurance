@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>직원 관리 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html">청구 심사</a>
+          <a href="employee-customers.html">고객 관리</a>
+          <a href="employee-products.html">상품 관리</a>
+          <a href="employee-branches.html">지사 관리</a>
+          <a href="employee-staff.html" class="active">직원 관리</a>
+          <a href="employee-cancellations.html">보험 해지</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>직원 관리</h1>
+          <p class="page-sub">내 권한 범위의 직원을 조회하고 추가/삭제하세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="staffListError"></div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>역할</th>
+              <th>소속 지사</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="staffEmpty">
+        <p>조회되는 직원이 없습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>직원 추가</h2>
+
+        <div class="alert alert-error hidden" id="staffAddError"></div>
+        <div class="alert alert-success hidden" id="staffAddSuccess"></div>
+
+        <form id="staffAddForm">
+          <div class="form-group">
+            <label for="staffName">이름</label>
+            <input type="text" id="staffName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="staffRole">역할</label>
+            <select id="staffRole" name="role" required>
+              <option value="ADMIN">ADMIN</option>
+              <option value="HEADQUARTERS_MANAGER">HEADQUARTERS_MANAGER</option>
+              <option value="REGIONAL_MANAGER">REGIONAL_MANAGER</option>
+              <option value="BRANCH_MANAGER">BRANCH_MANAGER</option>
+              <option value="MANAGER">MANAGER</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="staffBranchId">소속 지사</label>
+            <select id="staffBranchId" name="branchId" required></select>
+          </div>
+          <button type="submit" class="btn btn-primary">추가</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <template id="staffRowTemplate">
+    <tr data-employee-id="">
+      <td data-field="name"></td>
+      <td data-field="role"></td>
+      <td data-field="branchName"></td>
+      <td><button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button></td>
+    </tr>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-staff.js" defer></script>
+</body>
+</html>

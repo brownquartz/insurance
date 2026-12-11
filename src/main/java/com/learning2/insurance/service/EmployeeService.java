@@ -28,8 +28,10 @@ public class EmployeeService {
         BranchLevel expected = employee.getRole().getExpectedBranchLevel();
         if (expected != null) {
             Branch actualBranch = bs.getBranchById(employee.getBranch().getId());
-            if (actualBranch.getLevel() != expected)
-                throw new BadRequestException("role에 맞지 않는 branch 레벨입니다");
+            if (actualBranch.getLevel() != expected) {
+                String errorMessage = getErrorMessageByEmployeeRole(actualBranch.getLevel(), expected);
+                throw new BadRequestException(errorMessage);
+            }
         }
         if (!role.canWatchTarget(employee.getRole())) 
             throw new ForbiddenException("not valid role");
@@ -39,6 +41,20 @@ public class EmployeeService {
             throw new ForbiddenException("branch out of scope");
         er.save(employee);
         
+    }
+
+    private String getErrorMessageByEmployeeRole(BranchLevel actualLevel, BranchLevel expectedLevel) {
+        String msg1 = "현재 선택중인 역할로는 " + expectedLevel + "의 지사를 선택해야 합니다.";
+
+        String roleName = switch (actualLevel) {
+            case NATIONAL -> EmployeeRole.HEADQUARTERS_MANAGER.toString();
+            case REGION -> EmployeeRole.REGIONAL_MANAGER.toString();
+            case BRANCH -> EmployeeRole.BRANCH_MANAGER.toString() + " 또는 " + EmployeeRole.MANAGER.toString();
+        };
+        if (roleName != "")
+            return msg1 + "\n" + actualLevel + "추가를 위해서는 역할을 " + roleName + "를 선택해야 합니다.";
+
+        return msg1;
     }
 
     public Employee getEmployeeById(Integer id, EmployeeRole role, Integer BranchId) {

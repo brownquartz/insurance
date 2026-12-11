@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>보험 해지 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html">청구 심사</a>
+          <a href="employee-customers.html">고객 관리</a>
+          <a href="employee-products.html">상품 관리</a>
+          <a href="employee-branches.html">지사 관리</a>
+          <a href="employee-staff.html">직원 관리</a>
+          <a href="employee-cancellations.html" class="active">보험 해지</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>보험 해지</h1>
+          <p class="page-sub">내 담당 범위의 가입된 보험을 강제로 해지할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="cancelListError"></div>
+
+      <div class="list" id="cancelList"></div>
+
+      <div class="empty-state hidden" id="cancelEmpty">
+        <p>해지 가능한 보험이 없습니다.</p>
+      </div>
+    </main>
+  </div>
+
+  <template id="cancelItemTemplate">
+    <div class="list-item" data-insurance-id="">
+      <div class="list-item-main">
+        <div class="list-item-title" data-field="productName"></div>
+        <div class="list-item-meta">
+          <span class="badge" data-field="statusBadge"></span>
+          <span>가입자 <span data-field="customerName"></span></span>
+          <span>가입일 <span data-field="startDate"></span></span>
+        </div>
+      </div>
+      <div class="list-item-action flex gap-sm">
+        <button type="button" class="btn btn-danger btn-sm" data-action="cancel">강제 해지</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-cancellations.js" defer></script>
+</body>
+</html>
