@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상품 관리 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html">청구 심사</a>
+          <a href="employee-customers.html">고객 관리</a>
+          <a href="employee-products.html" class="active">상품 관리</a>
+          <a href="employee-branches.html">지사 관리</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>상품 관리</h1>
+          <p class="page-sub">보험 상품을 조회하고 추가/삭제하세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="productListError"></div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>보험료</th>
+              <th>지급액</th>
+              <th>가입 최소연령</th>
+              <th>납입주기(월)</th>
+              <th>판매종료일</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="productEmpty">
+        <p>등록된 상품이 없습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>상품 추가</h2>
+
+        <div class="alert alert-error hidden" id="productAddError"></div>
+        <div class="alert alert-success hidden" id="productAddSuccess"></div>
+
+        <form id="productAddForm">
+          <div class="form-group">
+            <label for="productName">이름</label>
+            <input type="text" id="productName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="basePremiumAmount">보험료</label>
+            <input type="number" id="basePremiumAmount" name="basePremiumAmount" required>
+          </div>
+          <div class="form-group">
+            <label for="baseBenefitAmount">지급액</label>
+            <input type="number" id="baseBenefitAmount" name="baseBenefitAmount" required>
+          </div>
+          <div class="form-group">
+            <label for="eligibleMinAge">가입 최소연령</label>
+            <input type="number" id="eligibleMinAge" name="eligibleMinAge" required>
+          </div>
+          <div class="form-group">
+            <label for="paymentCycleByMonths">납입주기(월)</label>
+            <input type="number" id="paymentCycleByMonths" name="paymentCycleByMonths" required>
+          </div>
+          <div class="form-group">
+            <label for="saleEndDate">판매종료일</label>
+            <input type="date" id="saleEndDate" name="saleEndDate" required>
+          </div>
+          <button type="submit" class="btn btn-primary">추가</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <template id="productRowTemplate">
+    <tr data-product-id="">
+      <td data-field="name"></td>
+      <td data-field="basePremiumAmount"></td>
+      <td data-field="baseBenefitAmount"></td>
+      <td data-field="eligibleMinAge"></td>
+      <td data-field="paymentCycleByMonths"></td>
+      <td data-field="saleEndDate"></td>
+      <td><button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button></td>
+    </tr>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-products.js" defer></script>
+</body>
+</html>

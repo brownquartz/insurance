@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지사 관리 - INSURANCE</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="employee-review.html" class="brand">INSURANCE <span class="muted" style="font-weight:600; font-size:12px;">직원</span></a>
+        <nav class="nav">
+          <a href="employee-review.html">가입 심사</a>
+          <a href="employee-claims.html">청구 심사</a>
+          <a href="employee-customers.html">고객 관리</a>
+          <a href="employee-products.html">상품 관리</a>
+          <a href="employee-branches.html" class="active">지사 관리</a>
+        </nav>
+        <div class="topbar-actions">
+          <span class="user-name" id="userNameDisplay"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>지사 관리</h1>
+          <p class="page-sub">지사 조직 구조를 조회하고 추가/삭제하세요.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="branchListError"></div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>레벨</th>
+              <th>상위 지사</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="branchTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="branchEmpty">
+        <p>등록된 지사가 없습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>지사 추가</h2>
+
+        <div class="alert alert-error hidden" id="branchAddError"></div>
+        <div class="alert alert-success hidden" id="branchAddSuccess"></div>
+
+        <form id="branchAddForm">
+          <div class="form-group">
+            <label for="branchName">이름</label>
+            <input type="text" id="branchName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="branchLevel">레벨</label>
+            <select id="branchLevel" name="level" required>
+              <option value="NATIONAL">전국본부</option>
+              <option value="REGION">지역본부</option>
+              <option value="BRANCH">지사</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="branchParentId">상위 지사</label>
+            <select id="branchParentId" name="parentId">
+              <option value="">없음</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">추가</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <template id="branchRowTemplate">
+    <tr data-branch-id="">
+      <td data-field="name"></td>
+      <td data-field="level"></td>
+      <td data-field="parentName"></td>
+      <td><button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button></td>
+    </tr>
+  </template>
+
+  <script src="js/employeeCommon.js" defer></script>
+  <script src="js/employee-branches.js" defer></script>
+</body>
+</html>
