@@ -116,12 +116,25 @@ public class InsuranceService {
         return insurance.orElseThrow(() -> new NotFoundException("insurance not found"));
     }
 
-    public void deleteInsurance(Integer id, int subscriberId) {
+    public void deleteInsuranceByCustomer(Integer id, int subscriberId) {
         if (getInsuranceById(id).getSubscriber().getId() == subscriberId) {
             ir.deleteById(id);
             return;
         }
         throw new ForbiddenException("not the owner");
+    }
+
+    public void deleteInsuranceByEmployee(Integer id, Integer employeesBranchId) {
+        if (employeesBranchId == null) {
+            throw new ForbiddenException("you can't delete insurance");
+        }
+        List<Integer> scopeBranchIds = bs.getMyScopeBranchIds(employeesBranchId);
+        int curInsBranch = getInsuranceById(id).getBranch().getId();
+        if (scopeBranchIds.contains(curInsBranch)) {
+            ir.deleteById(id);
+            return;
+        }
+        throw new ForbiddenException("not in your scope");
     }
 
     public void modifyInsurance(int insuranceId, int subscriberId, InsuranceCreateRequest request) {

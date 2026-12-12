@@ -84,7 +84,7 @@ async function cancelInsurance(status) {
     let fetchMethod = "";
     let redirectHref = "";
     if (status === "PENDING") {
-        fetchUrl = `/insurance/${insuranceId}`;
+        fetchUrl = `/insurance/${insuranceId}/customer`;
         fetchMethod = "DELETE";
         redirectHref = `my-insurances.html`;
     } else if (status === "APPROVED") {

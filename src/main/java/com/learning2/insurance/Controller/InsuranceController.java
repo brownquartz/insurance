@@ -82,9 +82,14 @@ public class InsuranceController {
         return is.getInsuranceByIdForCustomer(id, as.getCurrentCustomerId());
     }
 
-    @DeleteMapping("/insurance/{id}")
-    public void deleteInsurance(@PathVariable int id) {
-        is.deleteInsurance(id, as.getCurrentUserId());
+    @DeleteMapping("/insurance/{id}/customer")
+    public void deleteInsuranceByCustomer(@PathVariable int id) {
+        is.deleteInsuranceByCustomer(id, as.getCurrentUserId());
+    }
+
+    @DeleteMapping("/insurance/{id}/employee")
+    public void deleteInsuranceByEmployee(@PathVariable int id) {
+        is.deleteInsuranceByEmployee(id, as.getCurrentEmployeeBranchId());
     }
 
     @PutMapping("/insurance/{id}")
