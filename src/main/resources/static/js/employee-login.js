@@ -1,11 +1,4 @@
 
-const param = new URLSearchParams(window.location.search).get("reason");
-if (param === "expired") {
-    const errorHtml = document.getElementById("loginError");
-    errorHtml.classList.remove("hidden");
-    errorHtml.innerHTML = `<p> session expired. need to relogin </p>`
-}
-
 const loginErrorHtml = document.getElementById("loginError");
 
 const loginFormHtml = document.getElementById("employeeLoginForm");

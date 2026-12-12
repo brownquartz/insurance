@@ -11,10 +11,9 @@ async function getAllBranches() {
     branchListErrorHtml.innerHTML = ``;
     branchEmptyHtml.classList.add("hidden");
 
-    const fetchBranches = await fetch(`branch`, {
+    const fetchBranches = await employeeFetch(`branch`, {
         method: "GET",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type" : "application/json"
         }
     });
@@ -51,10 +50,9 @@ async function getAllBranches() {
 }
 
 async function deleteBranch(branchId) {
-    const fetchDeleteBranch = await fetch(`/branch/${branchId}`, {
+    const fetchDeleteBranch = await employeeFetch(`/branch/${branchId}`, {
         method: "DELETE",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type" : "application/json"
         }
     });
@@ -74,10 +72,9 @@ async function branchAdd(event) {
     branchAddErrorHtml.classList.add("hidden");
     branchAddErrorHtml.innerHTML = ``;
     const parentId = document.getElementById("branchParentId").value;
-    const fetchBranchAdd = await fetch(`branch`, {
+    const fetchBranchAdd = await employeeFetch(`branch`, {
         method: "POST",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         },
         body: JSON.stringify({

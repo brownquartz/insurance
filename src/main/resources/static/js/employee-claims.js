@@ -1,10 +1,9 @@
 
 getClaimPending();
 async function getClaimPending() {
-    const fetchClaimPending = await fetch(`/claim/pending`, {
+    const fetchClaimPending = await employeeFetch(`/claim/pending`, {
         method: "GET",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         }
     });
@@ -52,10 +51,9 @@ async function claimStatus(event) {
     const clickedBtn = approveBtn || rejectBtn;
     const claimId = clickedBtn.closest(`[data-claim-id]`).dataset.claimId;
     
-    const fetchClaimStatus = await fetch(`/claim/${claimId}/status`, {
+    const fetchClaimStatus = await employeeFetch(`/claim/${claimId}/status`, {
         method: "PUT", 
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         },
         body: JSON.stringify(approveBtn ? "APPROVED" : "REFUSED")

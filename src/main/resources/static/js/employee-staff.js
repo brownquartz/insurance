@@ -9,10 +9,9 @@ async function getEmployees() {
     staffListErrorHtml.innerHTML = ``;
     staffEmptyHtml.classList.add("hidden");
 
-    const fetchGetEmployees = await fetch(`/employee`, {
+    const fetchGetEmployees = await employeeFetch(`/employee`, {
         method: "GET",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem(`employeeToken`),
             "Content-Type": "application/json"
         }
     });
@@ -42,10 +41,9 @@ async function getEmployees() {
 }
 
 async function getStaffBranch() {
-    const fetchGetBranches = await fetch(`/branch`, {
+    const fetchGetBranches = await employeeFetch(`/branch`, {
         method: "GET",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem(`employeeToken`),
             "Content-Type": "application/json"
         }
     })
@@ -74,10 +72,9 @@ async function getStaffBranch() {
 }
 
 async function deleteStaff(empId) {
-    const fetchDeleteStaff = await fetch(`/employee/${empId}`, {
+    const fetchDeleteStaff = await employeeFetch(`/employee/${empId}`, {
         method: "DELETE",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         }
     });
@@ -107,10 +104,9 @@ async function staffAddSubmit(event) {
     const staffRoleHtml = document.getElementById("staffRole");
     const staffBranchIdHtml = document.getElementById("staffBranchId");
 
-    const fetchStaffAdd = await fetch(`/employee`, {
+    const fetchStaffAdd = await employeeFetch(`/employee`, {
         method: "POST",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -121,7 +117,8 @@ async function staffAddSubmit(event) {
     })
     if (!fetchStaffAdd.ok) {
         errorHtml.classList.remove("hidden");
-        errorHtml.innerHTML = `<p>failed add staff</p>`;
+        const result = await fetchStaffAdd.json();
+        errorHtml.innerHTML = `<p>${result.message}</p>`;
         return;
     }
     successHtml.classList.remove("hidden");

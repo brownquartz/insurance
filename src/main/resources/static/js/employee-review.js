@@ -1,16 +1,16 @@
 
 getPendingInsurance();
 async function getPendingInsurance() {
-    const fetchPendingInsurance = await fetch(`/insurance/pending`, {
+    const fetchPendingInsurance = await employeeFetch(`/insurance/pending`, {
         method: "GET",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type" : "application/json"
         }
     });
     if (!fetchPendingInsurance.ok) {
-        alert("get error");
-        document.location.href = "employee-login.html";
+        const errorHtml = document.getElementById("reviewError");
+        errorHtml.classList.remove("hidden");
+        errorHtml.innerHTML = `<p>failed get pending insurance</p>`;
         return;
     }
     const result = await fetchPendingInsurance.json();
@@ -51,10 +51,9 @@ async function getPendingInsurance() {
 }
 
 async function fetchApprove(insuranceId) {
-    const approve = await fetch(`/insurance/${insuranceId}/approve`, {
+    const approve = await employeeFetch(`/insurance/${insuranceId}/approve`, {
         method: "PUT",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type" : "application/json"
         }
     })
@@ -67,10 +66,9 @@ async function fetchApprove(insuranceId) {
 }
 
 async function fetchReject(insuranceId) {
-    const approve = await fetch(`/insurance/${insuranceId}/reject`, {
+    const approve = await employeeFetch(`/insurance/${insuranceId}/reject`, {
         method: "PUT",
         headers: {
-            "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type" : "application/json"
         }
     })

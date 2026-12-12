@@ -17,10 +17,9 @@ async function submitChangePasswordForm(event) {
         return;
     }
 
-    const fetchChangePassword = await fetch(`/employeeAccount/password`, {
+    const fetchChangePassword = await employeeFetch(`/employeeAccount/password`, {
         method: "POST",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         },
         body: JSON.stringify({

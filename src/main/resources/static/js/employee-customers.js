@@ -8,10 +8,9 @@ async function getCustomers() {
     customerListErrorHtml.innerHTML = ``;
     customerListEmptyHtml.classList.add("hidden");
 
-    const fetchCustomers = await fetch(`/customer`, {
+    const fetchCustomers = await employeeFetch(`/customer`, {
         method: "GET", 
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         }
     });

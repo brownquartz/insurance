@@ -14,10 +14,9 @@ async function getProductList() {
         productListErrorHtml.innerHTML = ``;
         productListEmptyHtml.classList.add("hidden");
 
-        const fetchGetProducts = await fetch(`product`, {
+        const fetchGetProducts = await employeeFetch(`product`, {
             method: "GET",
             headers: {
-                "Authorization" : "Bearer " + localStorage.getItem("employeeToken"),
                 "Content-Type" : "application/json"
             }
         });
@@ -62,10 +61,9 @@ async function getProductList() {
 
 
 async function deleteProduct(productId) {
-    const fetchDeleteProduct = await fetch(`/product/${productId}`, {
+    const fetchDeleteProduct = await employeeFetch(`/product/${productId}`, {
         method: "DELETE", 
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         }
     });
@@ -89,10 +87,9 @@ async function productAdd(event) {
     productAddSuccessHtml.classList.add("hidden");
     productAddSuccessHtml.innerHTML = ``;
 
-    const fetchProductAdd = await fetch(`/product`, {
+    const fetchProductAdd = await employeeFetch(`/product`, {
         method: "POST",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("employeeToken"),
             "Content-Type": "application/json"
         }, 
         body: JSON.stringify({
