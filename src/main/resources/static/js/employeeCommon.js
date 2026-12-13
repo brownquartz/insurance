@@ -24,7 +24,7 @@ async function employeeFetch(url, options = {}) {
             "Authorization": "Bearer " + localStorage.getItem("employeeToken")
         }
     });
-    if (response.status === 401 || response.status == 403) {
+    if (response.status === 401) {
         redirectToLoginExpired();
         throw new Error("unauthorized");
     }

@@ -52,7 +52,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 if (Boolean.TRUE.equals(isMustChangePassword) 
                     && !PASSWORD_CHANGE_WHITELIST.contains(request.getRequestURI())
                     ) {
-                    response.setStatus(HttpStatus.FORBIDDEN.value());
+                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
                     return;
                 }
             }

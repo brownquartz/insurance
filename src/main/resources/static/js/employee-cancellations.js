@@ -69,7 +69,9 @@ async function cancelInsurance(insId) {
         }
     });
     if (!fetchCancelInsurance.ok) {
-        alert("failed delete insurance");
+        const result = await fetchCancelInsurance.json();
+        const msg = result.message;
+        alert(msg);
         return;
     }
 
