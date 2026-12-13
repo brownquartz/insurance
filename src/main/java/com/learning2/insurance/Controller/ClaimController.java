@@ -68,17 +68,17 @@ public class ClaimController {
 
     @GetMapping("/pending")
     public List<Claim> getClaimsNeedingReview() {
-        return cs.getClaimsNeedingReview(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        return cs.getClaimsByStatus(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId(), ClaimStatus.SUBMITTED);
     }
 
     @GetMapping("/approved")
     public List<Claim> getClaimsApproved() {
-        return cs.getClaimsApproved(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        return cs.getClaimsByStatus(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId(), ClaimStatus.APPROVED);
     }
 
     @GetMapping("/paid")
     public List<Claim> getClaimspaid() {
-        return cs.getClaimsPaid(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+        return cs.getClaimsByStatus(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId(), ClaimStatus.PAID);
     }
 
 }

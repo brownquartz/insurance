@@ -94,19 +94,9 @@ public class ClaimService {
         throw new ForbiddenException("not valid role");
     }
 
-    public List<Claim> getClaimsNeedingReview(EmployeeRole role, Integer branchId) {
+    public List<Claim> getClaimsByStatus(EmployeeRole role, Integer branchId, ClaimStatus status) {
         List<Claim> allClaims = getAllClaims(role, branchId);
-        return allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.SUBMITTED).toList();
-    }
-
-    public List<Claim> getClaimsApproved(EmployeeRole role, Integer branchId) {
-        List<Claim> allClaims = getAllClaims(role, branchId);
-        return allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.APPROVED).toList();
-    }
-
-    public List<Claim> getClaimsPaid(EmployeeRole role, Integer branchId) {
-        List<Claim> allClaims = getAllClaims(role, branchId);
-        return allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.PAID).toList();
+        return allClaims.stream().filter(c -> c.getStatus() == status).toList();
     }
 
 }
