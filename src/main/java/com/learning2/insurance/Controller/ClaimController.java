@@ -15,6 +15,8 @@ import com.learning2.insurance.entity.ClaimHistory;
 import com.learning2.insurance.enums.ClaimStatus;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.ClaimService;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 
@@ -68,6 +70,15 @@ public class ClaimController {
     public List<Claim> getClaimsNeedingReview() {
         return cs.getClaimsNeedingReview(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
     }
-    
-    
+
+    @GetMapping("/approved")
+    public List<Claim> getClaimsApproved() {
+        return cs.getClaimsApproved(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+
+    @GetMapping("/paid")
+    public List<Claim> getClaimspaid() {
+        return cs.getClaimsPaid(as.getCurrentEmployeeRole(), as.getCurrentEmployeeBranchId());
+    }
+
 }

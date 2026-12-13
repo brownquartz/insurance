@@ -1,4 +1,4 @@
-
+const claimReviewListHtml = document.getElementById("claimReviewList");
 getClaimPending();
 async function getClaimPending() {
     const fetchClaimPending = await employeeFetch(`/claim/pending`, {
@@ -14,7 +14,8 @@ async function getClaimPending() {
         claimReviewErrorHtml.innerHTML = `<p>failed get claim information</p>`;
         return;
     }
-
+    
+    claimReviewListHtml.innerHTML = ``;
     const results = await fetchClaimPending.json();
     if (results.length === 0) {
         const claimReviewEmptyHtml = document.getElementById("claimReviewEmpty");
@@ -22,7 +23,7 @@ async function getClaimPending() {
         return;
     }
     
-    const claimReviewListHtml = document.getElementById("claimReviewList");
+    
     const claimReviewItemTemplateHtml = document.getElementById("claimReviewItemTemplate");
     results.forEach(claim => {
         const clone = claimReviewItemTemplateHtml.content.cloneNode(true);
