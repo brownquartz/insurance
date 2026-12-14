@@ -151,27 +151,28 @@ public class AdminSeeder implements CommandLineRunner {
 
         if (clr.count() == 0) {
             Insurance seededInsurance = ir.findAll().get(0);
+            int benefitAmount = seededInsurance.getBasedOnProduct().getBaseBenefitAmount();
 
-            Claim submittedClaim = new Claim();
-            submittedClaim.setInsurance(seededInsurance);
-            submittedClaim.setStatus(ClaimStatus.SUBMITTED);
-            submittedClaim.setRequestedAmount(seededInsurance.getBasedOnProduct().getBaseBenefitAmount());
-            submittedClaim.setSubmittedDate(LocalDate.now().minusDays(3));
-            clr.save(submittedClaim);
+            ClaimStatus[] statuses = {
+                ClaimStatus.SUBMITTED,
+                ClaimStatus.PENDING,
+                ClaimStatus.APPROVED,
+                ClaimStatus.PAID,
+                ClaimStatus.REFUSED
+            };
 
-            Claim approvedClaim = new Claim();
-            approvedClaim.setInsurance(seededInsurance);
-            approvedClaim.setStatus(ClaimStatus.APPROVED);
-            approvedClaim.setRequestedAmount(seededInsurance.getBasedOnProduct().getBaseBenefitAmount());
-            approvedClaim.setSubmittedDate(LocalDate.now().minusDays(10));
-            clr.save(approvedClaim);
-
-            Claim paidClaim = new Claim();
-            paidClaim.setInsurance(seededInsurance);
-            paidClaim.setStatus(ClaimStatus.PAID);
-            paidClaim.setRequestedAmount(seededInsurance.getBasedOnProduct().getBaseBenefitAmount());
-            paidClaim.setSubmittedDate(LocalDate.now().minusDays(20));
-            clr.save(paidClaim);
+            int daysAgo = 3;
+            for (ClaimStatus status : statuses) {
+                for (int i = 0; i < 3; i++) {
+                    Claim claim = new Claim();
+                    claim.setInsurance(seededInsurance);
+                    claim.setStatus(status);
+                    claim.setRequestedAmount(benefitAmount);
+                    claim.setSubmittedDate(LocalDate.now().minusDays(daysAgo));
+                    clr.save(claim);
+                    daysAgo += 3;
+                }
+            }
         }
     }
 }
