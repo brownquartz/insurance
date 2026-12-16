@@ -1,5 +1,6 @@
 package com.learning2.insurance.Controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.learning2.insurance.dto.CustomerEmailRequest;
+import com.learning2.insurance.dto.EmailVerifyCodeResponse;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.entity.Insurance;
 import com.learning2.insurance.enums.CustomerStatus;
@@ -18,6 +21,10 @@ import com.learning2.insurance.exception.ForbiddenException;
 import com.learning2.insurance.service.AuthService;
 import com.learning2.insurance.service.InsuranceService;
 import com.learning2.insurance.service.CustomerService;
+import com.learning2.insurance.service.EmailService;
+
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController 
 @RequestMapping ("/customer")
@@ -67,11 +74,35 @@ public class CustomerController {
         int tokenCustomerId = ats.getCurrentCustomerId();
         return is.getInsurancesBySubscriberId(id, tokenCustomerId);
     }
-
     
     @GetMapping("/me")
     public Customer getCurrenCustomer() {
         return ats.getCurrentCustomer();
+    }
+
+    @GetMapping("/email")
+    public String getCustomerEmail() {
+        return cs.getCustomerEmail(ats.getCurrentCustomerId());
+    }
+
+    @PostMapping("/sendEmail")
+    public void sendEmail(@RequestBody String toEmail) {
+        cs.sendEmail(ats.getCurrentCustomerId(), toEmail);
+    }
+
+    // @PostMapping("/verifyEmail")
+    // public void verifyEmailCode(@RequestBody CustomerEmailRequest request) {
+    //     cs.verifyEmailCode(ats.getCurrentCustomerId(), request.getEmail(), request.getInputEmailCode());        
+    // }
+
+    @PutMapping("/verifyCode")
+    public void getVerifyCode(@RequestBody CustomerEmailRequest request) {
+        cs.verifyEmailCode(ats.getCurrentCustomerId(), request.getEmail(), request.getInputEmailCode());
+    }
+
+    @PutMapping("/email")
+    public void setCustomerEmail(@RequestBody String customerEmail) {
+        cs.setCustomerEmail(ats.getCurrentCustomerId(), customerEmail);
     }
     
 }

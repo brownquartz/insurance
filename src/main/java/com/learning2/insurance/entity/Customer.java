@@ -1,6 +1,7 @@
 package com.learning2.insurance.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 
 import com.learning2.insurance.enums.CustomerStatus;
@@ -30,6 +31,14 @@ public class Customer {
 
     @Enumerated(EnumType.STRING)
     private CustomerStatus status;
+
+    private String email;
+
+    private String pendingEmail;
+
+    private String pendingEmailCode;
+    
+    private LocalDateTime codeExpiresAt;
 
     public CustomerStatus getStatus() {
         return status;
@@ -74,6 +83,38 @@ public class Customer {
 
     public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPendingEmailCode() {
+        return pendingEmailCode;
+    }
+
+    public void setPendingEmailCode(String pendingEmailCode) {
+        this.pendingEmailCode = pendingEmailCode;
+    }
+
+    public LocalDateTime getCodeExpiresAt() {
+        return codeExpiresAt;
+    }
+
+    public void setCodeExpiresAt(LocalDateTime codeExpiresAt) {
+        this.codeExpiresAt = codeExpiresAt;
+    }
+
+    public String getPendingEmail() {
+        return pendingEmail;
+    }
+
+    public void setPendingEmail(String pendingEmail) {
+        this.pendingEmail = pendingEmail;
     }
 
     

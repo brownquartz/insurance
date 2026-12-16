@@ -71,6 +71,33 @@
 
       <div class="alert alert-error hidden" id="applyError"></div>
 
+      <div id="emailVerifySection" class="hidden">
+        <p class="muted" style="margin-bottom:12px;">가입 신청을 하려면 이메일 인증이 필요합니다.</p>
+
+        <div class="alert alert-error hidden" id="emailVerifyError"></div>
+        <div class="alert alert-success hidden" id="emailVerifySuccess"></div>
+
+        <div class="field">
+          <label for="verifyEmail">이메일</label>
+          <div class="flex gap-sm">
+            <input type="email" id="verifyEmail" name="email" required>
+            <button type="button" class="btn btn-ghost" id="sendCodeBtn">인증코드 받기</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="verifyCode">인증코드</label>
+          <div class="flex gap-sm">
+            <input type="text" id="verifyCode" name="code">
+            <button type="button" class="btn btn-ghost" id="confirmCodeBtn">인증하기</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="emailVerifyCancel">취소</button>
+        </div>
+      </div>
+
       <form id="applyForm">
         <input type="hidden" id="applyProductId" name="productId">
 

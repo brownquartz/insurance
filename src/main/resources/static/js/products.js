@@ -1,4 +1,12 @@
 
+const emailVerifySectionHtml = document.getElementById("emailVerifySection");
+const sendCodeBtnHtml = document.getElementById("sendCodeBtn");
+
+const emailVerifyErrorHtml = document.getElementById("emailVerifyError");
+const emailVerifySuccessHtml = document.getElementById("emailVerifySuccess");
+
+sendCodeBtnHtml.addEventListener("click", sendEmail);
+let customerEmail = "";
 getActiveProducts();
 updateAuthUI();
 document.getElementById("applyCancel").addEventListener("click", hiddenApplyModal);
@@ -75,23 +83,133 @@ function hiddenApplyModal() {
 
 async function applySubmit(event) {
     event.preventDefault();
-    const applyRequestBody = JSON.stringify({
-        productId : document.getElementById("applyProductId").value,
-        subscriberId: 0,
-        startDate: document.getElementById("applyStartDate").value
-    })
-    const fetchSubmit = await fetch(`/insurance/customer`, {
-        method: "POST",
+
+    emailVerifySectionHtml.classList.add("hidden");
+
+    if (await getCustomerEmail() === "") {
+        emailVerifySectionHtml.classList.remove("hidden");
+        // const verifyEmailHtml = document.getElementById("verifyEmail");
+    }
+    else {
+        const applyRequestBody = JSON.stringify({
+            productId : document.getElementById("applyProductId").value,
+            subscriberId: 0,
+            startDate: document.getElementById("applyStartDate").value
+        })
+        const fetchSubmit = await fetch(`/insurance/customer`, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("customerToken"),
+                "Content-Type": "application/json"
+            },
+            body: applyRequestBody
+        })
+        if (!fetchSubmit.ok) {
+            alert("cant apply");
+            return;
+        }
+        
+        hiddenApplyModal();
+    }
+
+}
+
+async function getCustomerEmail() {
+    const fetchGetCustomerEmail = await fetch(`/customer/email`, {
+        method: "GET",
         headers: {
-            "Authorization": "Bearer " + localStorage.getItem("customerToken"),
-            "Content-Type": "application/json"
-        },
-        body: applyRequestBody
-    })
-    if (!fetchSubmit.ok) {
-        alert("cant apply");
+            "Authorization" : "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type" : "application/json"
+        }
+    });
+    if (!fetchGetCustomerEmail.ok) {
+        alert("failed get user email");
         return;
     }
-    hiddenApplyModal();
+    const result = await fetchGetCustomerEmail.text();
+    return result;
+}
+
+async function sendEmail() {
+    customerEmail = document.getElementById("verifyEmail").value;
+    if (customerEmail === "") {
+        emailVerifyErrorHtml.classList.remove("hidden");
+        emailVerifyErrorHtml.innerHTML = `<p>you need to input email</p>`;
+        return;
+    }
+
+    const fetchSendEmail = await fetch(`/customer/sendEmail`, {
+        method: "POST",
+        headers: {
+            "Authorization" : "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type" : "application/json"
+        },
+        body: JSON.stringify(customerEmail)
+    })
+    if (!fetchSendEmail.ok) {
+        alert("failed send email");
+        return;
+    }
+
+    emailVerifySuccessHtml.innerHTML = `<p>mail sent. check your mail</p>`;
+    emailVerifySuccessHtml.classList.remove("hidden");
+
+    const confirmCodeBtn = document.getElementById("confirmCodeBtn");
+    confirmCodeBtn.addEventListener("click", () => confirmVerifyCode());    
+}
+
+async function confirmVerifyCode() {
+    emailVerifyErrorHtml.innerHTML = ``;
+    emailVerifyErrorHtml.classList.add("hidden");
+    
+    emailVerifySuccessHtml.innerHTML = ``;
+    emailVerifySuccessHtml.classList.add("hidden");
+
+    const verifyCodeHtml = document.getElementById("verifyCode");
+    const verifyEmailHtml = document.getElementById("verifyEmail");
+    const fetchVerifyEmail = await fetch(`/customer/verifyCode`, {
+        method: "PUT", 
+        headers: {
+            "Authorization" : "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type" : "application/json"
+        }, 
+        body: JSON.stringify({
+            email: verifyEmailHtml.value,
+            inputEmailCode: verifyCodeHtml.value
+        })
+    });
+    if (!fetchVerifyEmail.ok) {
+        emailVerifyErrorHtml.innerHTML = `<p>failed verify</p>`;
+        emailVerifyErrorHtml.classList.remove("hidden");
+        return;
+    }
+    emailVerifySuccessHtml.innerHTML = `<p>verify succeed</p>`;
+    emailVerifySuccessHtml.classList.remove("hidden");
+    setCustomerEmail();
+}
+
+async function setCustomerEmail() {
+    
+
+    emailVerifyErrorHtml.innerHTML = ``;
+    emailVerifyErrorHtml.classList.add("hidden");
+    emailVerifySuccessHtml.innerHTML = ``;
+    emailVerifySuccessHtml.classList.add("hidden");
+    const verifyEmailHtml = document.getElementById("verifyEmail");
+    const fetchSetCustomerEmail = await fetch(`/customer/email`, {
+        method: "PUT",
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type": "application/json" 
+        }, 
+        body: JSON.stringify(verifyEmailHtml.value)
+    });
+    if(!fetchSetCustomerEmail.ok) {
+        emailVerifyErrorHtml.innerHTML = `<p>failed set your email</p>`;
+        emailVerifyErrorHtml.classList.remove("hidden");
+        return;
+    }
+    emailVerifySuccessHtml.innerHTML = `<p>succeed set your email</p>`;
+    emailVerifySuccessHtml.classList.remove("hidden");
 
 }
