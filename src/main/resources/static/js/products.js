@@ -7,12 +7,12 @@ const sendCodeBtnHtml = document.getElementById("sendCodeBtn");
 const emailVerifyErrorHtml = document.getElementById("emailVerifyError");
 const emailVerifySuccessHtml = document.getElementById("emailVerifySuccess");
 
-sendCodeBtnHtml.addEventListener("click", sendEmail);
+sendCodeBtnHtml.addEventListener("click", requestVerificationCode);
 let customerEmail = "";
 getActiveProducts();
 updateAuthUI();
-document.getElementById("applyCancel").addEventListener("click", () => hiddenApplyModal("cancel"));
-document.getElementById("applyModalClose").addEventListener("click", () => hiddenApplyModal("close"));
+document.getElementById("applyCancel").addEventListener("click", () => closeApplyModal("cancel"));
+document.getElementById("applyModalClose").addEventListener("click", () => closeApplyModal("close"));
 
 const confirmCodeBtn = document.getElementById("confirmCodeBtn");
 confirmCodeBtn.addEventListener("click", () => {
@@ -21,8 +21,8 @@ confirmCodeBtn.addEventListener("click", () => {
         emailVerifyErrorHtml.classList.remove("hidden");
         return;
     }
-    confirmVerifyCode();
-});   
+    submitVerificationCode();
+});
 
 function updateAuthUI() {
     const loggedIn = localStorage.getItem("customerToken") !== null
@@ -71,14 +71,18 @@ async function getActiveProducts() {
         const productId = card.dataset.productId;
         const productName = card.querySelector(`[data-field="name"]`).textContent;
 
-        moveToApplyModal(productId, productName);
+        openApplyModal(productId, productName);
     });
 
 }
 
-async function moveToApplyModal(productId, productName) {
+async function openApplyModal(productId, productName) {
     const applyModalHtml = document.getElementById("applyModal");
     applyModalHtml.classList.remove("hidden");
+
+    if (await getCustomerEmail() !== "") {
+        emailVerifySectionHtml.classList.add("hidden");
+    }
     document.getElementById("applyProductId").value = productId;
     document.getElementById("applyProductName").value = productName;
     const now = new Date();
@@ -86,7 +90,7 @@ async function moveToApplyModal(productId, productName) {
     document.getElementById("applyStartDate").value = todayString;
 }
 
-function hiddenApplyModal(param) {
+function closeApplyModal(param) {
     if (param === "cancel") {
         document.getElementById("verifyEmail").value = ``;
         document.getElementById("verifyCode").value = ``;
@@ -126,7 +130,7 @@ async function applySubmit(event) {
             return;
         }
         
-        hiddenApplyModal();
+        closeApplyModal();
     }
 
 }
@@ -147,7 +151,7 @@ async function getCustomerEmail() {
     return result;
 }
 
-async function sendEmail() {
+async function requestVerificationCode() {
     emailVerifyErrorHtml.innerHTML = ``;
     emailVerifyErrorHtml.classList.add("hidden");
     
@@ -178,7 +182,7 @@ async function sendEmail() {
     emailVerifySuccessHtml.classList.remove("hidden"); 
 }
 
-async function confirmVerifyCode() {
+async function submitVerificationCode() {
     emailVerifyErrorHtml.innerHTML = ``;
     emailVerifyErrorHtml.classList.add("hidden");
     
