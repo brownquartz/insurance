@@ -11,6 +11,7 @@ import com.learning2.insurance.dto.CustomerEmailRequest;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.enums.CustomerStatus;
 import com.learning2.insurance.enums.EmployeeRole;
+import com.learning2.insurance.exception.BadRequestException;
 import com.learning2.insurance.exception.ForbiddenException;
 import com.learning2.insurance.exception.NotFoundException;
 
@@ -85,9 +86,9 @@ public class CustomerService {
         Customer customer = getCustomerById(customerId);
         String emailCode = customer.getPendingEmailCode();
         if (customer.getCodeExpiresAt().isBefore(LocalDateTime.now()))
-            throw new ForbiddenException("expire time");
+            throw new BadRequestException("expire time");
         if (!emailCode.equals(inputEmailCode)) 
-            throw new ForbiddenException("it is different");
+            throw new BadRequestException("it is different");
         if (!customer.getPendingEmail().equals(toEmail))
             throw new ForbiddenException("you input invalid email");
         customer.setEmail(toEmail);

@@ -1,4 +1,6 @@
 
+let codeSent = false;
+
 const emailVerifySectionHtml = document.getElementById("emailVerifySection");
 const sendCodeBtnHtml = document.getElementById("sendCodeBtn");
 
@@ -9,7 +11,18 @@ sendCodeBtnHtml.addEventListener("click", sendEmail);
 let customerEmail = "";
 getActiveProducts();
 updateAuthUI();
-document.getElementById("applyCancel").addEventListener("click", hiddenApplyModal);
+document.getElementById("applyCancel").addEventListener("click", () => hiddenApplyModal("cancel"));
+document.getElementById("applyModalClose").addEventListener("click", () => hiddenApplyModal("close"));
+
+const confirmCodeBtn = document.getElementById("confirmCodeBtn");
+confirmCodeBtn.addEventListener("click", () => {
+    if (!codeSent) {
+        emailVerifyErrorHtml.innerHTML = `<p>take first auth code</p>`;
+        emailVerifyErrorHtml.classList.remove("hidden");
+        return;
+    }
+    confirmVerifyCode();
+});   
 
 function updateAuthUI() {
     const loggedIn = localStorage.getItem("customerToken") !== null
@@ -73,7 +86,11 @@ async function moveToApplyModal(productId, productName) {
     document.getElementById("applyStartDate").value = todayString;
 }
 
-function hiddenApplyModal() {
+function hiddenApplyModal(param) {
+    if (param === "cancel") {
+        document.getElementById("verifyEmail").value = ``;
+        document.getElementById("verifyCode").value = ``;
+    }
     const applyModalHtml = document.getElementById("applyModal");
     document.getElementById("applyProductId").value = "";
     document.getElementById("applyProductName").value = "";
@@ -131,6 +148,12 @@ async function getCustomerEmail() {
 }
 
 async function sendEmail() {
+    emailVerifyErrorHtml.innerHTML = ``;
+    emailVerifyErrorHtml.classList.add("hidden");
+    
+    emailVerifySuccessHtml.innerHTML = ``;
+    emailVerifySuccessHtml.classList.add("hidden");
+
     customerEmail = document.getElementById("verifyEmail").value;
     if (customerEmail === "") {
         emailVerifyErrorHtml.classList.remove("hidden");
@@ -144,18 +167,15 @@ async function sendEmail() {
             "Authorization" : "Bearer " + localStorage.getItem("customerToken"),
             "Content-Type" : "application/json"
         },
-        body: JSON.stringify(customerEmail)
+        body: customerEmail
     })
     if (!fetchSendEmail.ok) {
         alert("failed send email");
         return;
     }
-
+    codeSent = true;
     emailVerifySuccessHtml.innerHTML = `<p>mail sent. check your mail</p>`;
-    emailVerifySuccessHtml.classList.remove("hidden");
-
-    const confirmCodeBtn = document.getElementById("confirmCodeBtn");
-    confirmCodeBtn.addEventListener("click", () => confirmVerifyCode());    
+    emailVerifySuccessHtml.classList.remove("hidden"); 
 }
 
 async function confirmVerifyCode() {
@@ -179,7 +199,8 @@ async function confirmVerifyCode() {
         })
     });
     if (!fetchVerifyEmail.ok) {
-        emailVerifyErrorHtml.innerHTML = `<p>failed verify</p>`;
+        const result = await fetchVerifyEmail.json();
+        emailVerifyErrorHtml.innerHTML = `<p>${result.message}</p>`;
         emailVerifyErrorHtml.classList.remove("hidden");
         return;
     }
@@ -202,10 +223,11 @@ async function setCustomerEmail() {
             "Authorization": "Bearer " + localStorage.getItem("customerToken"),
             "Content-Type": "application/json" 
         }, 
-        body: JSON.stringify(verifyEmailHtml.value)
+        body: verifyEmailHtml.value
     });
     if(!fetchSetCustomerEmail.ok) {
-        emailVerifyErrorHtml.innerHTML = `<p>failed set your email</p>`;
+        const result = await fetchSetCustomerEmail.json();
+        emailVerifyErrorHtml.innerHTML = `<p>${result.message}</p>`;
         emailVerifyErrorHtml.classList.remove("hidden");
         return;
     }
