@@ -6,7 +6,7 @@ const productAddErrorHtml = document.getElementById("productAddError");
 const productAddSuccessHtml = document.getElementById("productAddSuccess");
 
 const productEditFormHtml = document.getElementById("productEditForm");
-document.getElementById("productEditCancel").addEventListener("click", closeApplyModal);
+document.getElementById("productEditCancel").addEventListener("click", closeEditModal);
 productEditFormHtml.addEventListener("submit", editProduct);
 
 const future = new Date();
@@ -110,11 +110,11 @@ async function editProduct(event) {
         productEditErrorHtml.innerHTML = `<p>failed edit product</p>`;
         return;
     }
-    closeApplyModal();
+    closeEditModal();
     getProductList();
 }
 
-function closeApplyModal() {
+function closeEditModal() {
     const editModalHtml = document.getElementById("productEditModal");
     document.getElementById("productEditId").value = "";
     document.getElementById("productEditName").value = "";

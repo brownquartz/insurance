@@ -91,9 +91,51 @@
       <td data-field="name"></td>
       <td data-field="level"></td>
       <td data-field="parentName"></td>
-      <td><button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button></td>
+      <td>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="edit">수정</button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button>
+      </td>
     </tr>
   </template>
+
+  <div class="modal-overlay hidden" id="branchEditModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>지사 수정</h3>
+        <button type="button" class="modal-close" id="branchEditModalClose">&times;</button>
+      </div>
+
+      <div class="alert alert-error hidden" id="branchEditError"></div>
+
+      <form id="branchEditForm">
+        <input type="hidden" id="branchEditId" name="id">
+
+        <div class="form-group">
+          <label for="branchEditName">이름</label>
+          <input type="text" id="branchEditName" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="branchEditLevel">레벨</label>
+          <select id="branchEditLevel" name="level" required>
+            <option value="NATIONAL">전국본부</option>
+            <option value="REGION">지역본부</option>
+            <option value="BRANCH">지사</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="branchEditParentId">상위 지사</label>
+          <select id="branchEditParentId" name="parentId">
+            <option value="">없음</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="branchEditCancel">취소</button>
+          <button type="submit" class="btn btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/employeeCommon.js" defer></script>
   <script src="js/employee-branches.js" defer></script>
