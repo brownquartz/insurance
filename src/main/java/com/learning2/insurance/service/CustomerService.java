@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.learning2.insurance.Repository.CustomerRepository;
-import com.learning2.insurance.dto.CustomerEmailRequest;
 import com.learning2.insurance.entity.Customer;
 import com.learning2.insurance.enums.CustomerStatus;
 import com.learning2.insurance.enums.EmployeeRole;

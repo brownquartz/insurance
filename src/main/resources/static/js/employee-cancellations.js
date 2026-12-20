@@ -36,22 +36,17 @@ async function getInsurances() {
         clone.querySelector(`[data-field="productName"]`).textContent = ins.basedOnProduct.name;
         const badgeEl = clone.querySelector(`[data-field="statusBadge"]`);
         let status = "";
-        let badge = "";
         if (ins.status === "PENDING") {
             status = "심사중";
-            badge = "badge-warning";
         } else if (ins.status === "APPROVED") {
             status = "가입중";
-            badge = "badge-success";
         } else if (ins.status === "REJECTED") {
             status = "거절됨";
-            badge = "badge-danger";
         } else if (ins.status === "CANCELLED") {
             status = "해지됨";
-            badge = "badge-neutral";
         }
         badgeEl.textContent = status;
-        badgeEl.classList.add(badge);
+        badgeEl.classList.add(getStatusBadge(ins.status));
         clone.querySelector(`[data-field="customerName"]`).textContent = ins.subscriber.name;
         clone.querySelector(`[data-field="startDate"]`).textContent = ins.startDate;
         clone.querySelector(`[data-action="cancel"]`).addEventListener("click", () => cancelInsurance(ins.id));

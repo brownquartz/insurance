@@ -4,6 +4,9 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import com.learning2.insurance.enums.ClaimStatus;
+import com.learning2.insurance.enums.InsuranceStatus;
+
 @Service
 public class EmailService {
     private JavaMailSender mailSender;
@@ -29,4 +32,28 @@ public class EmailService {
         mailSender.send(message);
         return mailContent;
     }
+
+    public void sendEmailWhenInsuranceStatusIsChanged(String to, InsuranceStatus status) {
+        String subject = "Your insurance status is changed";
+        String content = "It changed to " + status;
+        sendEmail(to, subject, content);
+    }
+
+    public void sendEmailWhenInsuranceActiveIsChanged(String to, boolean active) {
+        String subject = "Your insurance status is changed";
+        String content;
+        if (active) {
+            content = "It is changed active. \nYou can use it";
+        } else {
+            content = "It is changed inactive. \nYou can't use it";
+        }
+        sendEmail(to, subject, content);
+    }
+
+    public void sendEmailWhenClaimStatusIsChanged(String to, ClaimStatus status) {
+        String subject = "Your claim status is changed";
+        String content = "It changed to " + status;
+        sendEmail(to, subject, content);
+    }
+
 }

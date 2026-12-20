@@ -3,6 +3,8 @@ package com.learning2.insurance.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,15 +22,20 @@ public class ClaimService {
     private ClaimRepository cr;
     private ClaimHistoryService chs;
     private BranchService bs;
+    private EmailService ems;
 
-    public ClaimService(ClaimRepository cr, ClaimHistoryService chs, BranchService bs) {
+    private static final Logger log = LoggerFactory.getLogger(ClaimService.class);
+
+    public ClaimService(ClaimRepository cr, ClaimHistoryService chs, BranchService bs, EmailService ems) {
         this.cr = cr;
         this.chs = chs;
         this.bs = bs;
+        this.ems = ems;
     }
 
     public void addClaim(Claim claim) {
         cr.save(claim);
+        ems.sendEmailWhenClaimStatusIsChanged(claim.getInsurance().getSubscriber().getEmail(), claim.getStatus());
     }
 
     public Claim getClaimById(Integer id, EmployeeRole role, Integer branchId) {
@@ -89,6 +96,11 @@ public class ClaimService {
             claimHistory.setClaim(claim);
             claimHistory.setStatus(status);
             chs.addClaimHistory(claimHistory);
+            try {
+                ems.sendEmailWhenClaimStatusIsChanged(claim.getInsurance().getSubscriber().getEmail(), claim.getStatus());
+            } catch (Exception e) {
+                log.warn("failed send mail", e);
+            }
             return;
         }
         throw new ForbiddenException("not valid role");

@@ -24,13 +24,15 @@ public class InsuranceService {
     private CustomerService cs;
     private PaymentService pms;
     private BranchService bs;
+    private EmailService ems;
 
-    public InsuranceService(InsuranceRepository ir, ProductService ps, CustomerService cs, PaymentService pms, BranchService bs) {
+    public InsuranceService(InsuranceRepository ir, ProductService ps, CustomerService cs, PaymentService pms, BranchService bs, EmailService ems) {
         this.ir = ir;
         this.pds = ps;
         this.cs = cs;
         this.pms = pms;
         this.bs = bs;
+        this.ems = ems;
     }
 
     // 지금은 productId/subscriberId 둘 다 필수로 받음(단순화).
@@ -50,6 +52,7 @@ public class InsuranceService {
         insurance.setBranch(bs.getBranchById(branchId));
         insurance.setStatus(InsuranceStatus.APPROVED);
         ir.save(insurance);
+        ems.sendEmailWhenInsuranceStatusIsChanged(customer.getEmail(), InsuranceStatus.APPROVED);
         return;
     }
 
@@ -70,6 +73,7 @@ public class InsuranceService {
         insurance.setStartDate(request.getStartDate());
         insurance.setSubscriber(customer);
         ir.save(insurance);
+        ems.sendEmailWhenInsuranceStatusIsChanged(customer.getEmail(), InsuranceStatus.PENDING);
     }
 
     private void validateConflictInsurance(int customerId, int productId) {
@@ -167,6 +171,7 @@ public class InsuranceService {
         if (insurance.getSubscriber().getId() == subscriberId) {
             insurance.setStatus(InsuranceStatus.CANCELLED);
             ir.save(insurance);
+            ems.sendEmailWhenInsuranceActiveIsChanged(insurance.getSubscriber().getEmail(), false);
             return;
         } 
         throw new ForbiddenException("not the owner");
@@ -217,14 +222,18 @@ public class InsuranceService {
     }
 
     public void approveInsurance(Integer id, EmployeeRole role, Integer branchId) {
-        Insurance ins = getInsuranceByIdForEmployee(id, role, branchId);
-        ins.setStatus(InsuranceStatus.APPROVED);
-        ir.save(ins);
+        setInsuranceStatus(id, role, branchId, InsuranceStatus.APPROVED);
     }
 
     public void rejectInsurance(Integer id, EmployeeRole role, Integer branchId) {
+        setInsuranceStatus(id, role, branchId, InsuranceStatus.REJECTED);
+    }
+
+    private void setInsuranceStatus(Integer id, EmployeeRole role, Integer branchId, InsuranceStatus status) {
         Insurance ins = getInsuranceByIdForEmployee(id, role, branchId);
-        ins.setStatus(InsuranceStatus.REJECTED);
+        String customerEmail = ins.getSubscriber().getEmail();
+        ins.setStatus(status);
+        ems.sendEmailWhenInsuranceStatusIsChanged(customerEmail, status);
         ir.save(ins);
     }
 

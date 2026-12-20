@@ -43,14 +43,35 @@ async function getActiveProducts() {
         errorHtml.innerHTML = `<p>cant get product information</p>`;
         return;
     }
-    const resultFetch = await fetchProducts.json();
+    let resultFetch = await fetchProducts.json();
     if (!resultFetch) {
         const emptyHtml = document.getElementById("productsEmpty");
         emptyHtml.classList.remove("hidden");
         return;
     }
+
     const productListHtml = document.getElementById("productList");
+    productListHtml.innerHTML = ``;
     const template = document.getElementById("productCardTemplate");
+    if (localStorage.getItem("customerToken")) {
+        const customerInsurances = await getInsuranceByCustomerId();
+        if (customerInsurances !== null) {
+            let idToStatusMap = new Map();
+            customerInsurances.forEach(ins => {
+                if (!idToStatusMap.has(ins.basedOnProduct.id)) {
+                    if (ins.status === "APPROVED" || ins.status === "PENDING") {
+                        idToStatusMap.set(ins.basedOnProduct.id, ins.status);
+                    }   
+                }
+            });
+            resultFetch.forEach(result => {
+                if (idToStatusMap.has(result.id)) {
+                    result.status = idToStatusMap.get(result.id);
+                }
+            });
+        }
+    }
+    
     resultFetch.forEach(result => {
         const clone = template.content.cloneNode(true);
         clone.querySelector(`.product-card`).dataset.productId = result.id;
@@ -60,6 +81,14 @@ async function getActiveProducts() {
         clone.querySelector(`[data-field="baseBenefitAmount"]`).innerHTML = result.baseBenefitAmount;
         clone.querySelector(`[data-field="eligibleMinAge"]`).innerHTML = result.eligibleMinAge;
         clone.querySelector(`[data-field="paymentCycleByMonths"]`).innerHTML = result.paymentCycleByMonths;
+        if (result.status) {
+            const badgeEl = clone.querySelector(`[data-field="statusBadge"]`);
+            badgeEl.classList.add(getStatusBadge(result.status));
+            badgeEl.innerHTML = result.status;
+            badgeEl.classList.remove("hidden");
+            clone.querySelector(`[data-action="apply"]`).classList.add("hidden");
+            clone.querySelector(`[data-action="apply"]`).disabled = true;
+        }
         productListHtml.appendChild(clone);
     });
 
@@ -74,6 +103,32 @@ async function getActiveProducts() {
         openApplyModal(productId, productName);
     });
 
+}
+
+async function getInsuranceByCustomerId() {
+    const fetchGetMe = await fetch(`/customer/me`, {
+        method: "GET", 
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type": "application/json"
+        }
+    });
+    if (!fetchGetMe.ok) {
+        return null;
+    }
+    const getMeResult = await fetchGetMe.json();
+    const fetchGetInsuranceByCustomerId = await fetch(`/customer/${getMeResult.id}/insurances`, {
+        method: "GET", 
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("customerToken"),
+            "Content-Type": "application/json"
+        }
+    });
+    if (!fetchGetInsuranceByCustomerId.ok) {
+        alert(`failed get insurance by customer id`);
+        return;
+    }
+    return await fetchGetInsuranceByCustomerId.json();
 }
 
 async function openApplyModal(productId, productName) {
@@ -132,7 +187,7 @@ async function applySubmit(event) {
         
         closeApplyModal();
     }
-
+    getActiveProducts();
 }
 
 async function getCustomerEmail() {

@@ -27,25 +27,20 @@ async function getInsuranceDetail() {
     document.getElementById("productName").innerText = `${insuranceDetail.basedOnProduct.name}`;
     document.getElementById("branchName").innerText = `${insuranceDetail.branch.name}`;
     let status = "";
-    let badge = "";
     let cancelBtnText = "";
     if (insuranceDetail.status === "PENDING") {
         cancelBtnText = "신청 취소";
         status = "심사중";
-        badge = "badge-warning";
     } else if (insuranceDetail.status === "APPROVED") {
         cancelBtnText = "가입 해지";
         status = "가입중";
-        badge = "badge-success";
     } else if (insuranceDetail.status === "REJECTED") {
         status = "거절됨";
-        badge = "badge-danger";
     } else if (insuranceDetail.status === "CANCELLED") {
         status = "해지됨";
-        badge = "badge-neutral";
     }
     document.getElementById("statusBadge").innerText = `${status}`;
-    document.getElementById("statusBadge").classList.add(badge);
+    document.getElementById("statusBadge").classList.add(getStatusBadge(insuranceDetail.status));
     document.getElementById("startDate").innerText = `${insuranceDetail.startDate}`;
 
     const fetchPayment = await fetch(`/insurance/${insuranceId}/nextPaymentDate`, {
