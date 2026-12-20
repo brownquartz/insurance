@@ -103,9 +103,49 @@
       <td data-field="eligibleMinAge"></td>
       <td data-field="paymentCycleByMonths"></td>
       <td data-field="saleEndDate"></td>
-      <td><button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button></td>
+      <td>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="edit">수정</button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button>
+      </td>
     </tr>
   </template>
+
+  <div class="modal-overlay hidden" id="productEditModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>상품 수정</h3>
+        <button type="button" class="modal-close" id="productEditModalClose">&times;</button>
+      </div>
+
+      <div class="alert alert-error hidden" id="productEditError"></div>
+
+      <form id="productEditForm">
+        <input type="hidden" id="productEditId" name="id">
+
+        <div class="form-group">
+          <label for="productEditName">이름</label>
+          <input type="text" id="productEditName" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="productEditEligibleMinAge">가입 최소연령</label>
+          <input type="number" id="productEditEligibleMinAge" name="eligibleMinAge" required>
+        </div>
+        <div class="form-group">
+          <label for="productEditPaymentCycleByMonths">납입주기(월)</label>
+          <input type="number" id="productEditPaymentCycleByMonths" name="paymentCycleByMonths" required>
+        </div>
+        <div class="form-group">
+          <label for="productEditSaleEndDate">판매종료일</label>
+          <input type="date" id="productEditSaleEndDate" name="saleEndDate" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="productEditCancel">취소</button>
+          <button type="submit" class="btn btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/employeeCommon.js" defer></script>
   <script src="js/employee-products.js" defer></script>
